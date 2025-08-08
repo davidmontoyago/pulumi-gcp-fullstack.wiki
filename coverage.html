@@ -1,0 +1,2521 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>pulumi-gcp-fullstack: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/davidmontoyago/pulumi-gcp-fullstack/main.go (0.0%)</option>
+				
+				<option value="file1">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/apigateway.go (82.1%)</option>
+				
+				<option value="file2">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/cloudrun.go (86.1%)</option>
+				
+				<option value="file3">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/config/env.go (0.0%)</option>
+				
+				<option value="file4">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/fullstack.go (79.0%)</option>
+				
+				<option value="file5">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/labels.go (100.0%)</option>
+				
+				<option value="file6">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/network.go (78.9%)</option>
+				
+				<option value="file7">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/openapi.go (94.3%)</option>
+				
+				<option value="file8">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/secretmanager.go (75.0%)</option>
+				
+				<option value="file9">github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/securitypolicy.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// Package main provides the entry point for the Pulumi GCP Fullstack application.
+package main
+
+import (
+        "log"
+
+        "github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp"
+        "github.com/davidmontoyago/pulumi-gcp-fullstack/pkg/fullstack/gcp/config"
+        "github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+)
+
+func main() <span class="cov0" title="0">{
+        pulumi.Run(func(ctx *pulumi.Context) error </span><span class="cov0" title="0">{
+                // Load config helper
+                cfg, err := config.LoadConfig()
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                // Create FullStack instance
+                <span class="cov0" title="0">fullstack, err := gcp.NewFullStack(ctx, "my-fullstack", &amp;gcp.FullStackArgs{
+                        Project:       cfg.GCPProject,
+                        Region:        cfg.GCPRegion,
+                        BackendImage:  pulumi.String(cfg.BackendImage),
+                        FrontendImage: pulumi.String(cfg.FrontendImage),
+                        Network: &amp;gcp.NetworkArgs{
+                                DomainURL:                cfg.DomainURL,
+                                EnableCloudArmor:         cfg.EnableCloudArmor,
+                                ClientIPAllowlist:        cfg.ClientIPAllowlist,
+                                EnablePrivateTrafficOnly: cfg.EnablePrivateTrafficOnly,
+                        },
+                        Labels: map[string]string{
+                                "environment": "production",
+                                "managed-by":  "pulumi",
+                        },
+                })
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                // Export important outputs
+                <span class="cov0" title="0">ctx.Export("backendServiceUrl", fullstack.GetBackendService().Uri)
+                ctx.Export("frontendServiceUrl", fullstack.GetFrontendService().Uri)
+                ctx.Export("apiGatewayUrl", fullstack.GetAPIGateway().DefaultHostname)
+
+                log.Println("Fullstack deployment loaded and ready!")
+
+                return nil</span>
+        })
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">// Package gcp provides Google Cloud Platform infrastructure components for fullstack applications.
+package gcp
+
+import (
+        "encoding/base64"
+        "fmt"
+        "log"
+
+        "github.com/getkin/kin-openapi/openapi2conv"
+        apigateway "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/apigateway"
+        cloudrunv2 "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/cloudrunv2"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/serviceaccount"
+        "github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+)
+
+// deployAPIGateway sets up Google API Gateway with the following features:
+//
+// - Dedicated service account for API Gateway
+// - API definition with OpenAPI spec
+// - API Config with backend routing to Cloud Run
+// - Regional gateways for external access
+// - CORS support for web applications
+// - Proper IAM permissions for API Gateway to invoke Cloud Run services
+//
+// See:
+// https://cloud.google.com/api-gateway/docs/gateway-serverless-neg
+// https://cloud.google.com/api-gateway/docs/gateway-load-balancing
+func (f *FullStack) deployAPIGateway(ctx *pulumi.Context, args *APIGatewayArgs) (*apigateway.Gateway, error) <span class="cov10" title="4">{
+        if args == nil || args.Disabled </span><span class="cov0" title="0">{
+                return nil, nil
+        }</span>
+
+        <span class="cov10" title="4">if args.Config == nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("APIConfigArgs is required when API Gateway is enabled")
+        }</span>
+
+        <span class="cov10" title="4">if err := ctx.Log.Info(fmt.Sprintf("Routing traffic to API Gateway: %#v", args), nil); err != nil </span><span class="cov0" title="0">{
+                log.Println("failed to log API Gateway args with Pulumi context: %w", err)
+        }</span>
+
+        // Create API Gateway IAM resources (service account and permissions)
+        <span class="cov10" title="4">gatewayServiceAccount, err := f.createAPIGatewayIAM(ctx, args.Name)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create API Gateway IAM: %w", err)
+        }</span>
+
+        <span class="cov10" title="4">apiID := f.newResourceName(args.Name, "api", 50)
+        displayName := fmt.Sprintf("Gateway API (apiID: %s)", apiID)
+        gatewayLabels := mergeLabels(f.Labels, pulumi.StringMap{
+                "gateway": pulumi.String("true"),
+        })
+
+        // Create the API
+        api, err := apigateway.NewApi(ctx, apiID, &amp;apigateway.ApiArgs{
+                ApiId:       pulumi.String(apiID),
+                DisplayName: pulumi.String(displayName),
+                Project:     pulumi.String(f.Project),
+                Labels:      gatewayLabels,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create API: %w", err)
+        }</span>
+        <span class="cov10" title="4">ctx.Export("api_gateway_api_id", api.ApiId)
+        ctx.Export("api_gateway_api_name", api.Name)
+
+        apiConfig, err := f.createAPIConfig(ctx, apiID, args.Config, api, gatewayServiceAccount.Email, gatewayLabels)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to deploy API config: %w", err)
+        }</span>
+        <span class="cov10" title="4">ctx.Export("api_gateway_config_id", apiConfig.ApiConfigId)
+        ctx.Export("api_gateway_config_name", apiConfig.Name)
+
+        // Create Gateway in the first region (or default region if none specified)
+        region := f.Region
+        if len(args.Regions) &gt; 0 </span><span class="cov0" title="0">{
+                region = args.Regions[0]
+        }</span>
+
+        <span class="cov10" title="4">gatewayID := f.newResourceName(args.Name, "", 50)
+        gatewayDisplayName := fmt.Sprintf("Gateway (gatewayID: %s)", gatewayID)
+
+        gateway, err := apigateway.NewGateway(ctx, gatewayID, &amp;apigateway.GatewayArgs{
+                GatewayId:   pulumi.String(gatewayID),
+                DisplayName: pulumi.String(gatewayDisplayName),
+                Region:      pulumi.String(region),
+                Project:     pulumi.String(f.Project),
+                ApiConfig:   apiConfig.ID(),
+                Labels:      gatewayLabels,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create Gateway: %w", err)
+        }</span>
+        <span class="cov10" title="4">ctx.Export("api_gateway_gateway_id", gateway.GatewayId)
+        ctx.Export("api_gateway_gateway_name", gateway.Name)
+        ctx.Export("api_gateway_gateway_default_hostname", gateway.DefaultHostname)
+
+        f.apiGateway = gateway
+
+        return gateway, nil</span>
+}
+
+// createAPIGatewayIAM creates a dedicated service account for API Gateway and grants
+// it the necessary permissions to invoke Cloud Run services.
+//
+// This function ensures that the API Gateway has its own identity and can properly
+// route traffic to both backend and frontend Cloud Run services.
+func (f *FullStack) createAPIGatewayIAM(ctx *pulumi.Context, gatewayName string) (*serviceaccount.Account, error) <span class="cov10" title="4">{
+        // Create dedicated service account for API Gateway
+        apiGatewayAccountName := f.newResourceName(gatewayName, "account", 28)
+        serviceAccount, err := serviceaccount.NewAccount(ctx, apiGatewayAccountName, &amp;serviceaccount.AccountArgs{
+                AccountId:   pulumi.String(apiGatewayAccountName),
+                DisplayName: pulumi.String(fmt.Sprintf("API Gateway service account (%s)", gatewayName)),
+                Project:     pulumi.String(f.Project),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create API Gateway service account: %w", err)
+        }</span>
+        <span class="cov10" title="4">ctx.Export("api_gateway_service_account_id", serviceAccount.ID())
+        ctx.Export("api_gateway_service_account_email", serviceAccount.Email)
+        f.gatewayServiceAccount = serviceAccount
+
+        // Grant API Gateway service account permission to invoke Cloud Run services
+        err = f.grantAPIGatewayInvokerPermissions(ctx, serviceAccount.Email, gatewayName)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to grant API Gateway invoker permissions: %w", err)
+        }</span>
+
+        <span class="cov10" title="4">return serviceAccount, nil</span>
+}
+
+// grantAPIGatewayInvokerPermissions grants the API Gateway service account
+// permission to invoke both backend and frontend Cloud Run services.
+//
+// This function ensures that the dedicated API Gateway service account can
+// properly route traffic to the Cloud Run services.
+func (f *FullStack) grantAPIGatewayInvokerPermissions(ctx *pulumi.Context, apiGatewayServiceAccountEmail pulumi.StringOutput, gatewayName string) error <span class="cov10" title="4">{
+        // Grant API Gateway permission to invoke backend service
+        backendInvokerName := f.newResourceName(gatewayName, "backend-invoker", 100)
+        backendIamMember, err := cloudrunv2.NewServiceIamMember(ctx, backendInvokerName, &amp;cloudrunv2.ServiceIamMemberArgs{
+                Name:     f.backendService.Name,
+                Project:  pulumi.String(f.Project),
+                Location: pulumi.String(f.Region),
+                Role:     pulumi.String("roles/run.invoker"),
+                Member:   pulumi.Sprintf("serviceAccount:%s", apiGatewayServiceAccountEmail),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to grant API Gateway backend invoker permissions: %w", err)
+        }</span>
+        <span class="cov10" title="4">f.backendGatewayIamMember = backendIamMember
+
+        // Grant API Gateway permission to invoke frontend service
+        frontendInvokerName := f.newResourceName(gatewayName, "frontend-invoker", 100)
+        frontendIamMember, err := cloudrunv2.NewServiceIamMember(ctx, frontendInvokerName, &amp;cloudrunv2.ServiceIamMemberArgs{
+                Name:     f.frontendService.Name,
+                Project:  pulumi.String(f.Project),
+                Location: pulumi.String(f.Region),
+                Role:     pulumi.String("roles/run.invoker"),
+                Member:   pulumi.Sprintf("serviceAccount:%s", apiGatewayServiceAccountEmail),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to grant API Gateway frontend invoker permissions: %w", err)
+        }</span>
+        <span class="cov10" title="4">f.frontendGatewayIamMember = frontendIamMember
+
+        return nil</span>
+}
+
+// createAPIConfig configures the API gateway, and sets the
+// Gateway service account email used to invoke the backend and frontend.
+// The OpenAPI spec document is responsible for mapping paths to the backend and
+// frontend services URLs. See Backend.ServiceURL and Frontend.ServiceURL.
+func (f *FullStack) createAPIConfig(ctx *pulumi.Context,
+        apiID string,
+        configArgs *APIConfigArgs,
+        api *apigateway.Api,
+        gatewayServiceAccountEmail pulumi.StringOutput,
+        gatewayLabels pulumi.StringMap) (*apigateway.ApiConfig, error) <span class="cov10" title="4">{
+
+        if configArgs == nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("APIConfigArgs is required")
+        }</span>
+
+        // Set default OpenAPI spec path if not provided
+        <span class="cov10" title="4">openAPISpecPath := configArgs.OpenAPISpecPath
+        if openAPISpecPath == "" </span><span class="cov10" title="4">{
+                openAPISpecPath = "/openapi.yaml"
+        }</span>
+
+        // Generate OpenAPI spec with backend routing
+        <span class="cov10" title="4">openAPISpec := f.generateOpenAPISpec(ctx, configArgs)
+
+        // Convert OpenAPI spec to base64 encoding
+        base64OpenAPISpec := openAPISpec.ApplyT(func(spec string) string </span><span class="cov10" title="4">{
+                return base64.StdEncoding.EncodeToString([]byte(spec))
+        }</span>).(pulumi.StringOutput)
+
+        // Create API Config
+        <span class="cov10" title="4">apiConfig, err := apigateway.NewApiConfig(ctx, fmt.Sprintf("%s-config", apiID), &amp;apigateway.ApiConfigArgs{
+                Api:         api.ApiId,
+                ApiConfigId: pulumi.String(fmt.Sprintf("%s-config", apiID)),
+                DisplayName: pulumi.String(fmt.Sprintf("Config for %s", apiID)),
+                Project:     pulumi.String(f.Project),
+                OpenapiDocuments: apigateway.ApiConfigOpenapiDocumentArray{
+                        &amp;apigateway.ApiConfigOpenapiDocumentArgs{
+                                Document: &amp;apigateway.ApiConfigOpenapiDocumentDocumentArgs{
+                                        Path:     pulumi.String(openAPISpecPath),
+                                        Contents: base64OpenAPISpec,
+                                },
+                        },
+                },
+                GatewayConfig: &amp;apigateway.ApiConfigGatewayConfigArgs{
+                        BackendConfig: &amp;apigateway.ApiConfigGatewayConfigBackendConfigArgs{
+                                GoogleServiceAccount: gatewayServiceAccountEmail,
+                        },
+                },
+                Labels: gatewayLabels,
+        }, pulumi.ReplaceOnChanges([]string{"*"}))
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create API config resource: %w", err)
+        }</span>
+        <span class="cov10" title="4">f.apiConfig = apiConfig
+
+        return apiConfig, nil</span>
+}
+
+// generateOpenAPISpec creates a standard OpenAPI 3.0.1 specification for API Gateway
+// that routes all traffic to the Cloud Run backend service. This YAML boilerplate
+// is required by Google API Gateway to understand the API structure and routing rules.
+//
+// The specification includes:
+// - Proxy routing with {proxy+} path parameter to forward all requests
+// - Support for GET, POST, PUT, DELETE, OPTIONS HTTP methods
+// - CORS configuration for web applications
+// - Backend routing to Cloud Run service
+//
+// See:
+// https://cloud.google.com/api-gateway/docs/reference/rest/v1/projects.locations.apis.configs#OpenApiDocument
+func (f *FullStack) generateOpenAPISpec(ctx *pulumi.Context, configArgs *APIConfigArgs) pulumi.StringOutput <span class="cov10" title="4">{
+        openAPISpec := pulumi.All(
+                configArgs.Backend.ServiceURL,
+                configArgs.Frontend.ServiceURL,
+                f.frontendService.Template.ServiceAccount(),
+        ).ApplyT(func(args []interface{}) (string, error) </span><span class="cov10" title="4">{
+
+                backendURL := args[0].(string)
+                frontendURL := args[1].(string)
+
+                // If JWT is enabled, set config defaults
+                frontendServiceAccountEmailPtr := args[2].(*string)
+                if frontendServiceAccountEmailPtr != nil </span><span class="cov10" title="4">{
+                        applyJWTConfigDefaults(configArgs.Backend.JWTAuth, *frontendServiceAccountEmailPtr)
+                }</span>
+
+                <span class="cov10" title="4">v3Spec := newOpenAPISpec(backendURL, frontendURL, configArgs, configArgs.Backend.JWTAuth)
+
+                // Debug: Print v3 spec
+                v3JSON, err := v3Spec.MarshalJSON()
+                if err != nil </span><span class="cov0" title="0">{
+                        return "", fmt.Errorf("failed to marshal v3 spec: %w", err)
+                }</span>
+                <span class="cov10" title="4">if err := ctx.Log.Debug(fmt.Sprintf("DEBUG: OpenAPI v3 spec:\n%s\n", string(v3JSON)), nil); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("failed to log v3 spec with Pulumi context: %v", err)
+                }</span>
+
+                // Convert OpenAPI 3 to OpenAPI 2 spec as expected by Google API Gateway
+                // See:
+                // - https://cloud.google.com/endpoints/docs/openapi
+                // - https://github.com/cloudendpoints/esp/issues/446
+                <span class="cov10" title="4">v2Spec, err := openapi2conv.FromV3(v3Spec)
+                if err != nil </span><span class="cov0" title="0">{
+                        return "", fmt.Errorf("failed to convert v3 to v2: %w", err)
+                }</span>
+
+                // Debug: Print v2 spec
+                <span class="cov10" title="4">v2JSON, err := v2Spec.MarshalJSON()
+                if err != nil </span><span class="cov0" title="0">{
+                        return "", fmt.Errorf("failed to marshal v2 spec: %w", err)
+                }</span>
+                <span class="cov10" title="4">if err := ctx.Log.Debug(fmt.Sprintf("DEBUG: OpenAPI v2 spec:\n%s\n", string(v2JSON)), nil); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("failed to log v2 spec with Pulumi context: %v", err)
+                }</span>
+
+                <span class="cov10" title="4">return string(v2JSON), nil</span>
+        }).(pulumi.StringOutput)
+
+        <span class="cov10" title="4">return openAPISpec</span>
+}
+
+// applyJWTConfigDefaults applies default JWT configuration values for service-to-service authentication
+func applyJWTConfigDefaults(jwtAuth *JWTAuth, frontendServiceAccountEmail string) <span class="cov10" title="4">{
+        if jwtAuth != nil </span><span class="cov5" title="2">{
+                if jwtAuth.Issuer == "" </span><span class="cov5" title="2">{
+                        jwtAuth.Issuer = frontendServiceAccountEmail
+                }</span>
+                <span class="cov5" title="2">if jwtAuth.JwksURI == "" </span><span class="cov5" title="2">{
+                        jwtAuth.JwksURI = fmt.Sprintf("https://www.googleapis.com/service_accounts/v1/metadata/x509/%s", frontendServiceAccountEmail)
+                }</span>
+        }
+}
+
+// applyDefaultGatewayArgs applies default API Gateway configuration to the provided args.
+// If the provided args is nil, it returns a new instance with default config.
+// If the provided args has a nil Config, it applies the default config.
+func applyDefaultGatewayArgs(args *APIGatewayArgs, backendServiceURL, frontendServiceURL pulumi.StringOutput) *APIGatewayArgs <span class="cov10" title="4">{
+        var gatewayArgs *APIGatewayArgs
+        if args == nil </span><span class="cov0" title="0">{
+                gatewayArgs = &amp;APIGatewayArgs{}
+        }</span> else<span class="cov10" title="4"> {
+                gatewayArgs = args
+        }</span>
+
+        <span class="cov10" title="4">if gatewayArgs.Config == nil </span><span class="cov1" title="1">{
+                gatewayArgs.Config = &amp;APIConfigArgs{}
+        }</span>
+
+        // Initialize Backend and Frontend if they are nil
+        <span class="cov10" title="4">if gatewayArgs.Config.Backend == nil </span><span class="cov1" title="1">{
+                gatewayArgs.Config.Backend = &amp;Upstream{}
+        }</span>
+        <span class="cov10" title="4">if gatewayArgs.Config.Frontend == nil </span><span class="cov8" title="3">{
+                gatewayArgs.Config.Frontend = &amp;Upstream{}
+        }</span>
+
+        // Ignore any value given and set always to the services URLs
+        <span class="cov10" title="4">gatewayArgs.Config.Backend.ServiceURL = backendServiceURL
+        gatewayArgs.Config.Frontend.ServiceURL = frontendServiceURL
+
+        if gatewayArgs.Name == "" </span><span class="cov5" title="2">{
+                gatewayArgs.Name = "gateway"
+        }</span>
+
+        <span class="cov10" title="4">return gatewayArgs</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package gcp
+
+import (
+        "fmt"
+
+        cloudrunv2 "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/cloudrunv2"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/projects"
+        secretmanager "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/secretmanager"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/serviceaccount"
+        "github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+)
+
+var (
+        // Resource "requests" do not apply to Cloud Run as in k8s
+        defaultBackendResourceLimits = pulumi.StringMap{
+                "memory": pulumi.String("1Gi"),
+                "cpu":    pulumi.String("1000m"),
+        }
+        defaultFrontendResourceLimits = pulumi.StringMap{
+                "memory": pulumi.String("2Gi"),
+                "cpu":    pulumi.String("2000m"),
+        }
+)
+
+// InstanceDefaults contains the default values for different service types
+type InstanceDefaults struct {
+        SecretConfigFileName string
+        SecretConfigFilePath string
+        ContainerPort        int
+        ResourceLimits       pulumi.StringMap
+}
+
+// setInstanceDefaults takes an existing InstanceArgs (or nil) and returns a new one with safe defaults.
+// The defaults are customized based on the service type (backend vs frontend).
+func setInstanceDefaults(args *InstanceArgs, defaults InstanceDefaults) *InstanceArgs <span class="cov9" title="14">{
+        if args == nil </span><span class="cov0" title="0">{
+                args = &amp;InstanceArgs{}
+        }</span>
+
+        <span class="cov9" title="14">if args.SecretConfigFileName == "" </span><span class="cov9" title="13">{
+                args.SecretConfigFileName = defaults.SecretConfigFileName
+        }</span>
+        <span class="cov9" title="14">if args.SecretConfigFilePath == "" </span><span class="cov9" title="13">{
+                args.SecretConfigFilePath = defaults.SecretConfigFilePath
+        }</span>
+        <span class="cov9" title="14">if args.ResourceLimits == nil </span><span class="cov9" title="12">{
+                args.ResourceLimits = defaults.ResourceLimits
+        }</span>
+        <span class="cov9" title="14">if args.ContainerPort == 0 </span><span class="cov9" title="12">{
+                args.ContainerPort = defaults.ContainerPort
+        }</span>
+        <span class="cov9" title="14">if args.MaxInstanceCount == 0 </span><span class="cov9" title="12">{
+                args.MaxInstanceCount = 3
+        }</span>
+
+        // Set default startup probe if not provided
+        <span class="cov9" title="14">if args.StartupProbe == nil </span><span class="cov9" title="14">{
+                args.StartupProbe = &amp;Probe{
+                        InitialDelaySeconds: 15,
+                        PeriodSeconds:       3,
+                        TimeoutSeconds:      1,
+                        FailureThreshold:    3,
+                }
+        }</span>
+
+        // Set default liveness probe if not provided
+        <span class="cov9" title="14">if args.LivenessProbe == nil </span><span class="cov9" title="14">{
+                args.LivenessProbe = &amp;Probe{
+                        Path:                "healthz",
+                        InitialDelaySeconds: 30,
+                        PeriodSeconds:       10,
+                        TimeoutSeconds:      5,
+                        FailureThreshold:    3,
+                }
+        }</span>
+
+        <span class="cov9" title="14">return args</span>
+}
+
+func (f *FullStack) deployBackendCloudRunInstance(ctx *pulumi.Context, args *BackendArgs) (*cloudrunv2.Service, *serviceaccount.Account, error) <span class="cov7" title="7">{
+        // Set defaults for backend
+        backendDefaults := InstanceDefaults{
+                SecretConfigFileName: ".env",
+                SecretConfigFilePath: "/app/config/",
+                ContainerPort:        4001,
+                ResourceLimits:       defaultBackendResourceLimits,
+        }
+
+        if args == nil </span><span class="cov0" title="0">{
+                args = &amp;BackendArgs{}
+        }</span>
+        <span class="cov7" title="7">args.InstanceArgs = setInstanceDefaults(args.InstanceArgs, backendDefaults)
+
+        backendName := f.BackendName
+        backendLabels := mergeLabels(f.Labels, pulumi.StringMap{
+                "backend": pulumi.String("true"),
+        })
+
+        accountName := f.newResourceName(backendName, "account", 28)
+        serviceAccount, err := serviceaccount.NewAccount(ctx, accountName, &amp;serviceaccount.AccountArgs{
+                AccountId:   pulumi.String(accountName),
+                DisplayName: pulumi.String(fmt.Sprintf("Backend service account (%s)", backendName)),
+                Project:     pulumi.String(f.Project),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create backend service account: %w", err)
+        }</span>
+        <span class="cov7" title="7">ctx.Export("cloud_run_service_backend_account_id", serviceAccount.ID())
+
+        volumes, volumeMounts, err := f.setupInstanceSecrets(ctx, backendName, serviceAccount,
+                backendLabels, args.InstanceArgs)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to setup instance secrets: %w", err)
+        }</span>
+
+        <span class="cov7" title="7">backendServiceName := f.newResourceName(backendName, "service", 100)
+        serviceTemplate := &amp;cloudrunv2.ServiceTemplateArgs{
+                Scaling: &amp;cloudrunv2.ServiceTemplateScalingArgs{
+                        MaxInstanceCount: pulumi.Int(args.MaxInstanceCount),
+                },
+                Containers: cloudrunv2.ServiceTemplateContainerArray{
+                        &amp;cloudrunv2.ServiceTemplateContainerArgs{
+                                Image: f.BackendImage,
+                                Envs:  newBackendEnvVars(args),
+                                Resources: &amp;cloudrunv2.ServiceTemplateContainerResourcesArgs{
+                                        Limits: args.ResourceLimits,
+                                },
+                                Ports: cloudrunv2.ServiceTemplateContainerPortsArgs{
+                                        ContainerPort: pulumi.Int(args.ContainerPort),
+                                },
+                                StartupProbe: &amp;cloudrunv2.ServiceTemplateContainerStartupProbeArgs{
+                                        TcpSocket: &amp;cloudrunv2.ServiceTemplateContainerStartupProbeTcpSocketArgs{
+                                                Port: pulumi.Int(args.ContainerPort),
+                                        },
+                                        InitialDelaySeconds: pulumi.Int(args.StartupProbe.InitialDelaySeconds),
+                                        PeriodSeconds:       pulumi.Int(args.StartupProbe.PeriodSeconds),
+                                        TimeoutSeconds:      pulumi.Int(args.StartupProbe.TimeoutSeconds),
+                                        FailureThreshold:    pulumi.Int(args.StartupProbe.FailureThreshold),
+                                },
+                                LivenessProbe: &amp;cloudrunv2.ServiceTemplateContainerLivenessProbeArgs{
+                                        HttpGet: &amp;cloudrunv2.ServiceTemplateContainerLivenessProbeHttpGetArgs{
+                                                Path: pulumi.String(fmt.Sprintf("/%s", args.LivenessProbe.Path)),
+                                                Port: pulumi.Int(args.ContainerPort),
+                                        },
+                                        InitialDelaySeconds: pulumi.Int(args.LivenessProbe.InitialDelaySeconds),
+                                        PeriodSeconds:       pulumi.Int(args.LivenessProbe.PeriodSeconds),
+                                        TimeoutSeconds:      pulumi.Int(args.LivenessProbe.TimeoutSeconds),
+                                        FailureThreshold:    pulumi.Int(args.LivenessProbe.FailureThreshold),
+                                },
+                                VolumeMounts: volumeMounts,
+                        },
+                },
+                ServiceAccount: serviceAccount.Email,
+                Volumes:        volumes,
+        }
+        if args.PrivateVpcAccessConnector != nil </span><span class="cov0" title="0">{
+                serviceTemplate.VpcAccess = &amp;cloudrunv2.ServiceTemplateVpcAccessArgs{
+                        Connector: args.PrivateVpcAccessConnector,
+                        Egress:    pulumi.String("PRIVATE_RANGES_ONLY"),
+                }
+        }</span>
+        <span class="cov7" title="7">backendService, err := cloudrunv2.NewService(ctx, backendServiceName, &amp;cloudrunv2.ServiceArgs{
+                Name:               pulumi.String(backendServiceName),
+                Ingress:            pulumi.String("INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"),
+                Description:        pulumi.String(fmt.Sprintf("Serverless instance (%s)", backendName)),
+                Location:           pulumi.String(f.Region),
+                Project:            pulumi.String(f.Project),
+                Labels:             backendLabels,
+                Template:           serviceTemplate,
+                DeletionProtection: pulumi.Bool(args.DeletionProtection),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create backend Cloud Run service: %w", err)
+        }</span>
+        <span class="cov7" title="7">ctx.Export("cloud_run_service_backend_id", backendService.ID())
+        ctx.Export("cloud_run_service_backend_uri", backendService.Uri)
+
+        err = f.grantProjectLevelIAMRoles(ctx, args.ProjectIAMRoles, backendServiceName, serviceAccount)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to grant project level IAM roles to backend Cloud Run service: %w", err)
+        }</span>
+
+        <span class="cov7" title="7">return backendService, serviceAccount, nil</span>
+}
+
+func (f *FullStack) mountSecrets(ctx *pulumi.Context,
+        secrets []SecretVolumeArgs,
+        backendName string,
+        serviceAccountEmail pulumi.StringOutput,
+) (*cloudrunv2.ServiceTemplateVolumeArray, *cloudrunv2.ServiceTemplateContainerVolumeMountArray, error) <span class="cov1" title="1">{
+
+        volumes := &amp;cloudrunv2.ServiceTemplateVolumeArray{}
+        volumeMounts := &amp;cloudrunv2.ServiceTemplateContainerVolumeMountArray{}
+
+        for _, secret := range secrets </span><span class="cov3" title="2">{
+                // mount secret as a container volume
+                secretVolume := newSecretVolume(secret)
+
+                *volumes = append(*volumes, secretVolume)
+
+                *volumeMounts = append(*volumeMounts, cloudrunv2.ServiceTemplateContainerVolumeMountArgs{
+                        MountPath: pulumi.String(secret.Path),
+                        Name:      pulumi.String(secret.Name),
+                })
+
+                // Create IAM binding for the secret (similar to secretmanager.go)
+                secretAccessorName := f.newResourceName(backendName, fmt.Sprintf("%s-secret-accessor", secret.Name), 100)
+                _, err := secretmanager.NewSecretIamMember(ctx, secretAccessorName, &amp;secretmanager.SecretIamMemberArgs{
+                        Project:  pulumi.String(f.Project),
+                        SecretId: secret.SecretID,
+                        Role:     pulumi.String("roles/secretmanager.secretAccessor"),
+                        Member:   pulumi.Sprintf("serviceAccount:%s", serviceAccountEmail),
+                })
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, nil, fmt.Errorf("failed to grant secret accessor for %s: %w", secret.Name, err)
+                }</span>
+        }
+
+        <span class="cov1" title="1">return volumes, volumeMounts, nil</span>
+}
+
+// setupInstanceSecrets creates the configuration secret and sets up all secret volumes and mounts for a service instance
+func (f *FullStack) setupInstanceSecrets(
+        ctx *pulumi.Context,
+        serviceName string,
+        serviceAccount *serviceaccount.Account,
+        labels pulumi.StringMap,
+        args *InstanceArgs,
+) (*cloudrunv2.ServiceTemplateVolumeArray, *cloudrunv2.ServiceTemplateContainerVolumeMountArray, error) <span class="cov9" title="14">{
+
+        // create a secret to hold env vars for the cloud run instance
+        configSecret, err := f.newEnvConfigSecret(ctx,
+                serviceName,
+                serviceAccount,
+                args.DeletionProtection,
+                labels,
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create config secret: %w", err)
+        }</span>
+
+        // add the volume for the default config
+        <span class="cov9" title="14">volumes := &amp;cloudrunv2.ServiceTemplateVolumeArray{
+                newSecretVolume(SecretVolumeArgs{
+                        SecretID: configSecret.SecretId,
+                        Name:     "envconfig",
+                        Path:     args.SecretConfigFileName,
+                        Version:  "latest",
+                }),
+        }
+
+        volumeMounts := &amp;cloudrunv2.ServiceTemplateContainerVolumeMountArray{
+                cloudrunv2.ServiceTemplateContainerVolumeMountArgs{
+                        MountPath: pulumi.String(args.SecretConfigFilePath),
+                        Name:      pulumi.String("envconfig"),
+                },
+        }
+
+        // add other secrets passed
+        if len(args.Secrets) &gt; 0 </span><span class="cov1" title="1">{
+                moreVolumes, moreMounts, err := f.mountSecrets(ctx, args.Secrets, serviceName, serviceAccount.Email)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, nil, fmt.Errorf("failed to mount additional secrets: %w", err)
+                }</span>
+                <span class="cov1" title="1">*volumes = append(*volumes, *moreVolumes...)
+                *volumeMounts = append(*volumeMounts, *moreMounts...)</span>
+        }
+
+        <span class="cov9" title="14">return volumes, volumeMounts, nil</span>
+}
+
+func (f *FullStack) grantProjectLevelIAMRoles(ctx *pulumi.Context,
+        iamRoles []string,
+        backendServiceName string,
+        serviceAccount *serviceaccount.Account) error <span class="cov7" title="7">{
+
+        if len(iamRoles) &gt; 0 </span><span class="cov1" title="1">{
+                for _, role := range iamRoles </span><span class="cov1" title="1">{
+                        iamMember, err := projects.NewIAMMember(ctx, fmt.Sprintf("%s-%s", backendServiceName, role), &amp;projects.IAMMemberArgs{
+                                Project: pulumi.String(f.Project),
+                                Role:    pulumi.String(role),
+                                Member:  pulumi.Sprintf("serviceAccount:%s", serviceAccount.Email),
+                        })
+                        if err != nil </span><span class="cov0" title="0">{
+                                return fmt.Errorf("failed to add IAM role to backend Cloud Run service: %w", err)
+                        }</span>
+                        // Track created IAM members for testing/inspection
+                        <span class="cov1" title="1">f.backendProjectIamMembers = append(f.backendProjectIamMembers, iamMember)
+
+                        ctx.Export(fmt.Sprintf("cloud_run_service_backend_iam_role_%s", role), iamMember.ID())</span>
+                }
+        }
+
+        <span class="cov7" title="7">return nil</span>
+}
+
+func (f *FullStack) deployFrontendCloudRunInstance(ctx *pulumi.Context, args *FrontendArgs, backendURL pulumi.StringOutput) (*cloudrunv2.Service, *serviceaccount.Account, error) <span class="cov7" title="7">{
+        // Set defaults for frontend
+        frontendDefaults := InstanceDefaults{
+                SecretConfigFileName: ".env.production",
+                SecretConfigFilePath: "/app/.next/config/",
+                ContainerPort:        3000,
+                ResourceLimits:       defaultFrontendResourceLimits,
+        }
+
+        if args == nil </span><span class="cov0" title="0">{
+                args = &amp;FrontendArgs{}
+        }</span>
+        <span class="cov7" title="7">args.InstanceArgs = setInstanceDefaults(args.InstanceArgs, frontendDefaults)
+
+        frontendLabels := mergeLabels(f.Labels, pulumi.StringMap{
+                "frontend": pulumi.String("true"),
+        })
+
+        frontendImage := f.FrontendImage
+        project := f.Project
+        region := f.Region
+
+        serviceName := f.FrontendName
+        accountName := f.newResourceName(serviceName, "account", 28)
+        serviceAccount, err := serviceaccount.NewAccount(ctx, accountName, &amp;serviceaccount.AccountArgs{
+                AccountId:   pulumi.String(accountName),
+                DisplayName: pulumi.String(fmt.Sprintf("Frontend service account (%s)", serviceName)),
+                Project:     pulumi.String(project),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create frontend service account: %w", err)
+        }</span>
+        <span class="cov7" title="7">ctx.Export("cloud_run_service_frontend_account_id", serviceAccount.ID())
+
+        volumes, volumeMounts, err := f.setupInstanceSecrets(ctx, serviceName,
+                serviceAccount, frontendLabels, args.InstanceArgs,
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to setup instance secrets: %w", err)
+        }</span>
+
+        <span class="cov7" title="7">frontendServiceName := f.newResourceName(serviceName, "service", 100)
+        frontendService, err := cloudrunv2.NewService(ctx, frontendServiceName, &amp;cloudrunv2.ServiceArgs{
+                Name:        pulumi.String(frontendServiceName),
+                Ingress:     pulumi.String("INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"),
+                Description: pulumi.String(fmt.Sprintf("Serverless instance (%s)", serviceName)),
+                Location:    pulumi.String(region),
+                Project:     pulumi.String(project),
+                Labels:      frontendLabels,
+                Template: &amp;cloudrunv2.ServiceTemplateArgs{
+                        Scaling: &amp;cloudrunv2.ServiceTemplateScalingArgs{
+                                MaxInstanceCount: pulumi.Int(args.MaxInstanceCount),
+                        },
+                        Containers: cloudrunv2.ServiceTemplateContainerArray{
+                                &amp;cloudrunv2.ServiceTemplateContainerArgs{
+                                        Image: frontendImage,
+                                        Resources: &amp;cloudrunv2.ServiceTemplateContainerResourcesArgs{
+                                                Limits: args.ResourceLimits,
+                                        },
+                                        Ports: cloudrunv2.ServiceTemplateContainerPortsArgs{
+                                                ContainerPort: pulumi.Int(args.ContainerPort),
+                                        },
+                                        Envs: newFrontendEnvVars(args, backendURL),
+                                        StartupProbe: &amp;cloudrunv2.ServiceTemplateContainerStartupProbeArgs{
+                                                TcpSocket: &amp;cloudrunv2.ServiceTemplateContainerStartupProbeTcpSocketArgs{
+                                                        Port: pulumi.Int(args.ContainerPort),
+                                                },
+                                                InitialDelaySeconds: pulumi.Int(args.StartupProbe.InitialDelaySeconds),
+                                                PeriodSeconds:       pulumi.Int(args.StartupProbe.PeriodSeconds),
+                                                TimeoutSeconds:      pulumi.Int(args.StartupProbe.TimeoutSeconds),
+                                                FailureThreshold:    pulumi.Int(args.StartupProbe.FailureThreshold),
+                                        },
+                                        LivenessProbe: &amp;cloudrunv2.ServiceTemplateContainerLivenessProbeArgs{
+                                                HttpGet: &amp;cloudrunv2.ServiceTemplateContainerLivenessProbeHttpGetArgs{
+                                                        Path: pulumi.String(fmt.Sprintf("/%s", args.LivenessProbe.Path)),
+                                                        Port: pulumi.Int(args.ContainerPort),
+                                                },
+                                                InitialDelaySeconds: pulumi.Int(args.LivenessProbe.InitialDelaySeconds),
+                                                PeriodSeconds:       pulumi.Int(args.LivenessProbe.PeriodSeconds),
+                                                TimeoutSeconds:      pulumi.Int(args.LivenessProbe.TimeoutSeconds),
+                                                FailureThreshold:    pulumi.Int(args.LivenessProbe.FailureThreshold),
+                                        },
+                                        VolumeMounts: volumeMounts,
+                                },
+                        },
+                        ServiceAccount: serviceAccount.Email,
+                        Volumes:        volumes,
+                },
+                DeletionProtection: pulumi.Bool(args.DeletionProtection),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create frontend Cloud Run service: %w", err)
+        }</span>
+        <span class="cov7" title="7">ctx.Export("cloud_run_service_frontend_id", frontendService.ID())
+        ctx.Export("cloud_run_service_frontend_uri", frontendService.Uri)
+
+        return frontendService, serviceAccount, nil</span>
+}
+
+func newFrontendEnvVars(args *FrontendArgs, backendURL pulumi.StringOutput) cloudrunv2.ServiceTemplateContainerEnvArray <span class="cov7" title="7">{
+        envVars := cloudrunv2.ServiceTemplateContainerEnvArray{
+                cloudrunv2.ServiceTemplateContainerEnvArgs{
+                        Name:  pulumi.String("DOTENV_CONFIG_PATH"),
+                        Value: pulumi.String(fmt.Sprintf("%s%s", args.SecretConfigFilePath, args.SecretConfigFileName)),
+                },
+                cloudrunv2.ServiceTemplateContainerEnvArgs{
+                        Name:  pulumi.String("BACKEND_API_URL"),
+                        Value: backendURL,
+                },
+        }
+        for enVarName, envVarValue := range args.EnvVars </span><span class="cov4" title="3">{
+                envVars = append(envVars, cloudrunv2.ServiceTemplateContainerEnvArgs{
+                        Name:  pulumi.String(enVarName),
+                        Value: pulumi.String(envVarValue),
+                })
+        }</span>
+
+        <span class="cov7" title="7">return envVars</span>
+}
+
+func newBackendEnvVars(args *BackendArgs) cloudrunv2.ServiceTemplateContainerEnvArray <span class="cov7" title="7">{
+        envVars := cloudrunv2.ServiceTemplateContainerEnvArray{
+                cloudrunv2.ServiceTemplateContainerEnvArgs{
+                        Name:  pulumi.String("DOTENV_CONFIG_PATH"),
+                        Value: pulumi.String(fmt.Sprintf("%s%s", args.SecretConfigFilePath, args.SecretConfigFileName)),
+                },
+        }
+        for enVarName, envVarValue := range args.EnvVars </span><span class="cov3" title="2">{
+                envVars = append(envVars, cloudrunv2.ServiceTemplateContainerEnvArgs{
+                        Name:  pulumi.String(enVarName),
+                        Value: pulumi.String(envVarValue),
+                })
+        }</span>
+
+        <span class="cov7" title="7">return envVars</span>
+}
+
+func newSecretVolume(secret SecretVolumeArgs) *cloudrunv2.ServiceTemplateVolumeArgs <span class="cov10" title="16">{
+        newVar := &amp;cloudrunv2.ServiceTemplateVolumeArgs{
+                Name: pulumi.String(secret.Name),
+                Secret: &amp;cloudrunv2.ServiceTemplateVolumeSecretArgs{
+                        Secret: secret.SecretID,
+                        Items: cloudrunv2.ServiceTemplateVolumeSecretItemArray{
+                                &amp;cloudrunv2.ServiceTemplateVolumeSecretItemArgs{
+                                        Path: pulumi.String(func() string </span><span class="cov10" title="16">{
+                                                if secret.SecretName != "" </span><span class="cov1" title="1">{
+                                                        return secret.SecretName
+                                                }</span>
+
+                                                <span class="cov9" title="15">return ".env"</span>
+                                        }()),
+                                        Version: pulumi.String(func() string <span class="cov10" title="16">{
+                                                if secret.Version != "" </span><span class="cov10" title="16">{
+                                                        return secret.Version
+                                                }</span>
+
+                                                <span class="cov0" title="0">return "latest"</span>
+                                        }()),
+
+                                        Mode: pulumi.IntPtr(0400),
+                                },
+                        },
+                },
+        }
+
+        <span class="cov10" title="16">return newVar</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">// Package config provides an environment config helper
+package config
+
+import (
+        "fmt"
+        "log"
+
+        "github.com/kelseyhightower/envconfig"
+)
+
+// Config allows setting the fullstack via environment variables
+type Config struct {
+        GCPProject               string   `envconfig:"GCP_PROJECT" required:"true"`
+        GCPRegion                string   `envconfig:"GCP_REGION" required:"true"`
+        BackendImage             string   `envconfig:"BACKEND_IMAGE" required:"true"`
+        FrontendImage            string   `envconfig:"FRONTEND_IMAGE" required:"true"`
+        DomainURL                string   `envconfig:"DOMAIN_URL" required:"true"`
+        EnableCloudArmor         bool     `envconfig:"ENABLE_CLOUD_ARMOR" default:"false"`
+        ClientIPAllowlist        []string `envconfig:"CLIENT_IP_ALLOWLIST" default:""`
+        EnablePrivateTrafficOnly bool     `envconfig:"ENABLE_PRIVATE_TRAFFIC_ONLY" default:"false"`
+}
+
+// LoadConfig loads configuration from environment variables
+// All environment variables are required and will cause an error if not set
+func LoadConfig() (*Config, error) <span class="cov0" title="0">{
+        var config Config
+
+        err := envconfig.Process("", &amp;config)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to load configuration from environment variables: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">log.Printf("Configuration loaded successfully:")
+        log.Printf("  GCP Project: %s", config.GCPProject)
+        log.Printf("  GCP Region: %s", config.GCPRegion)
+        log.Printf("  Backend Image: %s", config.BackendImage)
+        log.Printf("  Frontend Image: %s", config.FrontendImage)
+        log.Printf("  Domain URL: %s", config.DomainURL)
+        log.Printf("  Enable Cloud Armor: %t", config.EnableCloudArmor)
+        log.Printf("  Client IP Allowlist: %v", config.ClientIPAllowlist)
+        log.Printf("  Enable Private Traffic Only: %t", config.EnablePrivateTrafficOnly)
+
+        return &amp;config, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">// Package gcp provides Google Cloud Platform infrastructure components for fullstack applications.
+package gcp
+
+import (
+        "fmt"
+        "log"
+        "math"
+        "strings"
+
+        apigateway "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/apigateway"
+        cloudrunv2 "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/cloudrunv2"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/compute"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/dns"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/projects"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/serviceaccount"
+        "github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+)
+
+// FullStack represents a complete fullstack application infrastructure on Google Cloud Platform.
+type FullStack struct {
+        pulumi.ResourceState
+
+        Project       string
+        Region        string
+        BackendName   string
+        BackendImage  pulumi.StringOutput
+        FrontendName  string
+        FrontendImage pulumi.StringOutput
+        Labels        map[string]string
+
+        name           string
+        gatewayEnabled bool
+
+        backendService  *cloudrunv2.Service
+        backendAccount  *serviceaccount.Account
+        frontendService *cloudrunv2.Service
+        frontendAccount *serviceaccount.Account
+
+        // IAM members for API Gateway invoker permissions
+        gatewayServiceAccount    *serviceaccount.Account
+        backendGatewayIamMember  *cloudrunv2.ServiceIamMember
+        frontendGatewayIamMember *cloudrunv2.ServiceIamMember
+
+        // Network infrastructure
+        apiGateway *apigateway.Gateway
+        apiConfig  *apigateway.ApiConfig
+        // The NEG used when API Gateway is enabled
+        apiGatewayNeg *compute.RegionNetworkEndpointGroup
+        // The NEGs used when API Gateway is disabled
+        backendNeg  *compute.RegionNetworkEndpointGroup
+        frontendNeg *compute.RegionNetworkEndpointGroup
+
+        globalForwardingRule   *compute.GlobalForwardingRule
+        regionalForwardingRule *compute.ForwardingRule
+
+        certificate *compute.ManagedSslCertificate
+        dnsRecord   *dns.RecordSet
+        urlMap      *compute.URLMap
+
+        // Project-level IAM roles bound to the backend service account
+        backendProjectIamMembers []*projects.IAMMember
+}
+
+// NewFullStack creates a new FullStack instance with the provided configuration.
+func NewFullStack(ctx *pulumi.Context, name string, args *FullStackArgs, opts ...pulumi.ResourceOption) (*FullStack, error) <span class="cov4" title="7">{
+        // Set default values for BackendName and FrontendName if not provided
+        backendName := args.BackendName
+        if backendName == "" </span><span class="cov0" title="0">{
+                backendName = "backend"
+        }</span>
+
+        <span class="cov4" title="7">frontendName := args.FrontendName
+        if frontendName == "" </span><span class="cov0" title="0">{
+                frontendName = "frontend"
+        }</span>
+
+        <span class="cov4" title="7">fullStack := &amp;FullStack{
+                Project:       args.Project,
+                Region:        args.Region,
+                BackendImage:  args.BackendImage.ToStringOutput(),
+                FrontendImage: args.FrontendImage.ToStringOutput(),
+                BackendName:   backendName,
+                FrontendName:  frontendName,
+                Labels:        args.Labels,
+
+                name:           name,
+                gatewayEnabled: args.Network != nil &amp;&amp; args.Network.APIGateway != nil &amp;&amp; !args.Network.APIGateway.Disabled,
+        }
+        err := ctx.RegisterComponentResource("pulumi-fullstack:gcp:FullStack", name, fullStack, opts...)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to register component resource: %w", err)
+        }</span>
+
+        // proceed to provision
+        <span class="cov4" title="7">err = fullStack.deploy(ctx, args)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to deploy full stack: %w", err)
+        }</span>
+
+        <span class="cov4" title="7">err = ctx.RegisterResourceOutputs(fullStack, pulumi.Map{})
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to register resource outputs: %w", err)
+        }</span>
+
+        <span class="cov4" title="7">return fullStack, nil</span>
+}
+
+func (f *FullStack) deploy(ctx *pulumi.Context, args *FullStackArgs) error <span class="cov4" title="7">{
+        backendService, backendAcccount, err := f.deployBackendCloudRunInstance(ctx, args.Backend)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to deploy backend Cloud Run: %w", err)
+        }</span>
+
+        <span class="cov4" title="7">f.backendService = backendService
+        f.backendAccount = backendAcccount
+
+        frontendService, frontendAccount, err := f.deployFrontendCloudRunInstance(ctx, args.Frontend, backendService.Uri)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to deploy frontend Cloud Run: %w", err)
+        }</span>
+
+        <span class="cov4" title="7">f.frontendService = frontendService
+        f.frontendAccount = frontendAccount
+
+        var apiGateway *apigateway.Gateway
+        var gatewayArgs *APIGatewayArgs
+
+        if f.gatewayEnabled </span><span class="cov3" title="4">{
+                // Deploy API Gateway if enabled
+                gatewayArgs = applyDefaultGatewayArgs(args.Network.APIGateway, backendService.Uri, frontendService.Uri)
+
+                apiGateway, err = f.deployAPIGateway(ctx, gatewayArgs)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("failed to deploy API Gateway: %w", err)
+                }</span>
+        } else<span class="cov2" title="3"> {
+                err = f.createCloudRunInstancesIAM(ctx, frontendService, backendService)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("failed to create Cloud Run IAM: %w", err)
+                }</span>
+        }
+
+        // create an external load balancer and point to a serverless NEG (API gateway or Cloud run)
+        <span class="cov4" title="7">err = f.deployExternalLoadBalancer(ctx, args.Network, apiGateway)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to deploy external load balancer: %w", err)
+        }</span>
+
+        <span class="cov4" title="7">return nil</span>
+}
+
+// createCloudRunInstancesIAM creates IAM members to allow unauthenticated access to Cloud Run instances
+func (f *FullStack) createCloudRunInstancesIAM(ctx *pulumi.Context, frontendService, backendService *cloudrunv2.Service) error <span class="cov2" title="3">{
+        if err := ctx.Log.Info(fmt.Sprintf("Routing traffic to Cloud Run instances: %v and %v", frontendService.Uri, backendService.Uri), nil); err != nil </span><span class="cov0" title="0">{
+                log.Println("failed to log routing details with Pulumi context: %w", err)
+        }</span>
+
+        // If no gateway enabled, traffic goes directly to the cloud run instances. yehaaw!
+        <span class="cov2" title="3">_, err := cloudrunv2.NewServiceIamMember(ctx, fmt.Sprintf("%s-allow-unauthenticated", f.FrontendName), &amp;cloudrunv2.ServiceIamMemberArgs{
+                Name:     frontendService.Name,
+                Project:  pulumi.String(f.Project),
+                Location: pulumi.String(f.Region),
+                Role:     pulumi.String("roles/run.invoker"),
+                Member:   pulumi.Sprintf("allUsers"),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to grant frontend invoker: %w", err)
+        }</span>
+
+        <span class="cov2" title="3">_, err = cloudrunv2.NewServiceIamMember(ctx, fmt.Sprintf("%s-allow-unauthenticated", f.BackendName), &amp;cloudrunv2.ServiceIamMemberArgs{
+                Name:     backendService.Name,
+                Project:  pulumi.String(f.Project),
+                Location: pulumi.String(f.Region),
+                Role:     pulumi.String("roles/run.invoker"),
+                Member:   pulumi.Sprintf("allUsers"),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to grant backend invoker: %w", err)
+        }</span>
+
+        // _, err = cloudrunv2.NewServiceIamMember(ctx, fmt.Sprintf("%s-%s-invoker", f.BackendName, f.FrontendName), &amp;cloudrunv2.ServiceIamMemberArgs{
+        //         Name:     backendService.Name,
+        //         Project:  pulumi.String(f.Project),
+        //         Location: pulumi.String(f.Region),
+        //         Role:     pulumi.String("roles/run.invoker"),
+        //         Member:   pulumi.Sprintf("serviceAccount:%s", frontendAccount.Email),
+        // })
+        // if err != nil {
+        //         return err
+        // }
+
+        <span class="cov2" title="3">return nil</span>
+}
+
+func (f *FullStack) newResourceName(serviceName, resourceType string, maxLength int) string <span class="cov10" title="147">{
+        var resourceName string
+        if resourceType == "" </span><span class="cov3" title="4">{
+                resourceName = fmt.Sprintf("%s-%s", f.name, serviceName)
+        }</span> else<span class="cov9" title="143"> {
+                resourceName = fmt.Sprintf("%s-%s-%s", f.name, serviceName, resourceType)
+        }</span>
+
+        <span class="cov10" title="147">if len(resourceName) &lt;= maxLength </span><span class="cov9" title="129">{
+                return resourceName
+        }</span>
+
+        <span class="cov6" title="18">surplus := len(resourceName) - maxLength
+
+        // Calculate how much to truncate from each part
+        var prefixSurplus, serviceSurplus, typeSurplus int
+        if resourceType == "" </span><span class="cov0" title="0">{
+                // Only two parts to truncate
+                prefixSurplus = int(math.Ceil(float64(surplus) / 2))
+                serviceSurplus = surplus - prefixSurplus
+                typeSurplus = 0
+        }</span> else<span class="cov6" title="18"> {
+                prefixSurplus = int(math.Ceil(float64(surplus) / 3))
+                serviceSurplus = int(math.Ceil(float64(surplus-prefixSurplus) / 2))
+                typeSurplus = surplus - prefixSurplus - serviceSurplus
+        }</span>
+
+        // Truncate each part, ensuring we don't truncate more than the part's length
+        // and we keep at least one character to avoid leading dashes
+        <span class="cov6" title="18">var shortPrefix string
+        if prefixSurplus &lt; len(f.name) </span><span class="cov6" title="18">{
+                shortPrefix = f.name[:len(f.name)-prefixSurplus]
+        }</span> else<span class="cov0" title="0"> {
+                shortPrefix = f.name[:1]
+        }</span>
+
+        <span class="cov6" title="18">var shortServiceName string
+        if serviceSurplus &lt; len(serviceName) </span><span class="cov6" title="18">{
+                shortServiceName = serviceName[:len(serviceName)-serviceSurplus]
+        }</span> else<span class="cov0" title="0"> {
+                shortServiceName = serviceName[:1]
+        }</span>
+
+        <span class="cov6" title="18">if resourceType == "" </span><span class="cov0" title="0">{
+                resourceName = fmt.Sprintf("%s-%s",
+                        strings.TrimSuffix(shortPrefix, "-"),
+                        strings.TrimSuffix(shortServiceName, "-"),
+                )
+        }</span> else<span class="cov6" title="18"> {
+                var shortResourceType string
+                if typeSurplus &lt; len(resourceType) </span><span class="cov6" title="18">{
+                        shortResourceType = resourceType[:len(resourceType)-typeSurplus]
+                }</span> else<span class="cov0" title="0"> {
+                        shortResourceType = resourceType[:1]
+                }</span>
+
+                <span class="cov6" title="18">resourceName = fmt.Sprintf("%s-%s-%s",
+                        strings.TrimSuffix(shortPrefix, "-"),
+                        strings.TrimSuffix(shortServiceName, "-"),
+                        strings.TrimSuffix(shortResourceType, "-"),
+                )</span>
+        }
+
+        <span class="cov6" title="18">return resourceName</span>
+}
+
+// GetBackendService returns the backend Cloud Run service.
+func (f *FullStack) GetBackendService() *cloudrunv2.Service <span class="cov3" title="4">{
+        return f.backendService
+}</span>
+
+// GetFrontendService returns the frontend Cloud Run service.
+func (f *FullStack) GetFrontendService() *cloudrunv2.Service <span class="cov3" title="4">{
+        return f.frontendService
+}</span>
+
+// GetAPIGateway returns the API Gateway instance.
+func (f *FullStack) GetAPIGateway() *apigateway.Gateway <span class="cov3" title="5">{
+        return f.apiGateway
+}</span>
+
+// GetAPIConfig returns the API Gateway configuration.
+func (f *FullStack) GetAPIConfig() *apigateway.ApiConfig <span class="cov2" title="3">{
+        return f.apiConfig
+}</span>
+
+// GetBackendGatewayIamMember returns the backend service IAM member for API Gateway invoker permissions.
+func (f *FullStack) GetBackendGatewayIamMember() *cloudrunv2.ServiceIamMember <span class="cov2" title="2">{
+        return f.backendGatewayIamMember
+}</span>
+
+// GetFrontendGatewayIamMember returns the frontend service IAM member for API Gateway invoker permissions.
+func (f *FullStack) GetFrontendGatewayIamMember() *cloudrunv2.ServiceIamMember <span class="cov2" title="2">{
+        return f.frontendGatewayIamMember
+}</span>
+
+// GetCertificate returns the managed SSL certificate for the domain.
+func (f *FullStack) GetCertificate() *compute.ManagedSslCertificate <span class="cov2" title="2">{
+        return f.certificate
+}</span>
+
+// GetGlobalForwardingRule returns the global forwarding rule for the load balancer.
+func (f *FullStack) GetGlobalForwardingRule() *compute.GlobalForwardingRule <span class="cov2" title="2">{
+        return f.globalForwardingRule
+}</span>
+
+// GetRegionalForwardingRule returns the regional forwarding rule for the load balancer when regional entrypoint is enabled.
+func (f *FullStack) GetRegionalForwardingRule() *compute.ForwardingRule <span class="cov1" title="1">{
+        return f.regionalForwardingRule
+}</span>
+
+// LookupDNSZone finds the appropriate DNS managed zone for the given domain in the current project
+func (f *FullStack) LookupDNSZone(ctx *pulumi.Context, domainURL string) (string, error) <span class="cov0" title="0">{
+        return f.lookupDNSZone(ctx, domainURL)
+}</span>
+
+// GetDNSRecord returns the DNS record created for the load balancer
+func (f *FullStack) GetDNSRecord() *dns.RecordSet <span class="cov1" title="1">{
+        return f.dnsRecord
+}</span>
+
+// GetBackendAccount returns the backend service account.
+func (f *FullStack) GetBackendAccount() *serviceaccount.Account <span class="cov1" title="1">{
+        return f.backendAccount
+}</span>
+
+// GetFrontendAccount returns the frontend service account.
+func (f *FullStack) GetFrontendAccount() *serviceaccount.Account <span class="cov1" title="1">{
+        return f.frontendAccount
+}</span>
+
+// GetGatewayServiceAccount returns the API Gateway service account.
+func (f *FullStack) GetGatewayServiceAccount() *serviceaccount.Account <span class="cov1" title="1">{
+        return f.gatewayServiceAccount
+}</span>
+
+// GetBackendNEG returns the region network endpoint group for the backend service.
+func (f *FullStack) GetBackendNEG() *compute.RegionNetworkEndpointGroup <span class="cov1" title="1">{
+        return f.backendNeg
+}</span>
+
+// GetFrontendNEG returns the region network endpoint group for the frontend service.
+func (f *FullStack) GetFrontendNEG() *compute.RegionNetworkEndpointGroup <span class="cov1" title="1">{
+        return f.frontendNeg
+}</span>
+
+// GetGatewayNEG returns the region network endpoint group for the API Gateway.
+func (f *FullStack) GetGatewayNEG() *compute.RegionNetworkEndpointGroup <span class="cov1" title="1">{
+        return f.apiGatewayNeg
+}</span>
+
+// GetURLMap returns the URL map for the load balancer.
+func (f *FullStack) GetURLMap() *compute.URLMap <span class="cov1" title="1">{
+        return f.urlMap
+}</span>
+
+// GetBackendProjectIamMembers returns project-level IAM members bound to the backend service account.
+func (f *FullStack) GetBackendProjectIamMembers() []*projects.IAMMember <span class="cov1" title="1">{
+        return f.backendProjectIamMembers
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package gcp
+
+import "github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+
+// mergeLabels adds custom to default labels.
+func mergeLabels(defaultLabels map[string]string, additionalLabels pulumi.StringMap) pulumi.StringMap <span class="cov10" title="25">{
+        merged := make(pulumi.StringMap)
+
+        for k, v := range defaultLabels </span><span class="cov4" title="4">{
+                merged[k] = pulumi.String(v)
+        }</span>
+
+        // Add additional labels (these will override any conflicting keys)
+        <span class="cov10" title="25">for k, v := range additionalLabels </span><span class="cov10" title="25">{
+                merged[k] = v
+        }</span>
+
+        <span class="cov10" title="25">return merged</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package gcp
+
+import (
+        "fmt"
+        "log"
+        "strings"
+
+        apigateway "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/apigateway"
+        compute "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/compute"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/dns"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/projects"
+        "github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+)
+
+// deployExternalLoadBalancer sets up a global classic Application Load Balancer
+// in front of the Run Service with the following feats:
+//
+// - HTTPS by default with GCP managed certificate
+// - HTTP forward &amp; redirect to HTTPs
+// - Optional API Gateway integration for backend traffic wrangling
+//
+// See:
+// https://cloud.google.com/load-balancing/docs/https/setting-up-https-serverless
+// https://cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts#and
+// https://cloud.google.com/load-balancing/docs/https#global-classic-connections
+// https://cloud.google.com/api-gateway/docs/gateway-serverless-neg
+func (f *FullStack) deployExternalLoadBalancer(ctx *pulumi.Context, args *NetworkArgs, apiGateway *apigateway.Gateway) error <span class="cov10" title="7">{
+        endpointName := "gcp-lb"
+
+        var cloudArmorPolicy *compute.SecurityPolicy
+        var err error
+        if args.EnableCloudArmor </span><span class="cov0" title="0">{
+                cloudArmorPolicy, err = f.newCloudArmorPolicy(ctx, endpointName, args)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("failed to create Cloud Armor policy: %w", err)
+                }</span>
+        }
+
+        <span class="cov10" title="7">if args.EnableIAP </span><span class="cov0" title="0">{
+                // identity platform can't be fully enabled programatically yet.
+                // make sure to enable in marketplace console.
+                //
+                // See:
+                // https://issuetracker.google.com/issues/194945691?pli=1
+                // https://stackoverflow.com/questions/67778417/enable-google-cloud-identity-platform-programmatically-no-ui
+                identityPlatformName := f.newResourceName(endpointName, "cloudidentity", 100)
+                _, err := projects.NewService(ctx, identityPlatformName, &amp;projects.ServiceArgs{
+                        Project: pulumi.String(f.Project),
+                        Service: pulumi.String("cloudidentity.googleapis.com"),
+                })
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("failed to enable cloudidentity API: %w", err)
+                }</span>
+
+                <span class="cov0" title="0">idToolkitName := f.newResourceName(endpointName, "idtoolkit", 100)
+                _, err = projects.NewService(ctx, idToolkitName, &amp;projects.ServiceArgs{
+                        Project: pulumi.String(f.Project),
+                        Service: pulumi.String("identitytoolkit.googleapis.com"),
+                })
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("failed to enable identitytoolkit API: %w", err)
+                }</span>
+
+                // Enabling IAP requires Google project to be under an organization.
+                // This is a requirement for OAuth Brands which are created as Internal
+                // by default. To allow for external users it needs to be set to Public
+                // via the UI.
+                // An organization can be created via either Cloud Identity or Workspaces (GSuite).
+                // If using Cloud Identity, Google will require you to verify the domain provided
+                // with TXT record.
+                //
+                // See:
+                // https://cloud.google.com/iap/docs/programmatic-oauth-clients#branding
+                // https://support.google.com/cloud/answer/10311615#user-type&amp;zippy=%2Cinternal
+                // https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy#organizations
+                // iapBrandName := f.newResourceName(serviceName, "iap-auth", 100)
+                // _, err = projects.NewService(ctx, iapBrandName, &amp;projects.ServiceArgs{
+                //         Project: pulumi.String(f.Project),
+                //         Service: pulumi.String("iap.googleapis.com"),
+                // })
+                // if err != nil {
+                //         return err
+                // }
+                // _, err = iap.NewBrand(ctx, iapBrandName, &amp;iap.BrandArgs{
+                //         SupportEmail:     pulumi.String(args.IAPSupportEmail),
+                //         ApplicationTitle: pulumi.String("Cloud IAP protected Application"),
+                //         Project:          projectService.Project,
+                // })
+                // if err != nil {
+                //         return err
+                // }
+        }
+
+        // Create NEG for either Cloud Run or API Gateway
+        <span class="cov10" title="7">lbRouteURLMap, err := f.setupTrafficRouterToUpstreamNEG(ctx, cloudArmorPolicy, endpointName, args.DomainURL, args.ProxyNetworkName, apiGateway)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to setup traffic router: %w", err)
+        }</span>
+
+        <span class="cov10" title="7">err = f.newHTTPSProxy(ctx, endpointName, args.DomainURL, args.EnablePrivateTrafficOnly, args.EnableGlobalEntrypoint, lbRouteURLMap)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to create HTTPS proxy: %w", err)
+        }</span>
+
+        <span class="cov10" title="7">return nil</span>
+}
+
+func (f *FullStack) newHTTPSProxy(ctx *pulumi.Context, serviceName, domainURL string, privateTraffic bool, enableGlobalEntrypoint bool, backendURLMap *compute.URLMap) error <span class="cov10" title="7">{
+        tlsCertName := f.newResourceName(serviceName, "tls-cert", 100)
+        certificate, err := compute.NewManagedSslCertificate(ctx, tlsCertName, &amp;compute.ManagedSslCertificateArgs{
+                Description: pulumi.String(fmt.Sprintf("TLS cert for %s", serviceName)),
+                Project:     pulumi.String(f.Project),
+                Managed: &amp;compute.ManagedSslCertificateManagedArgs{
+                        Domains: pulumi.StringArray{
+                                pulumi.String(domainURL),
+                        },
+                },
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to create managed SSL certificate: %w", err)
+        }</span>
+        <span class="cov10" title="7">ctx.Export("load_balancer_https_certificate_id", certificate.ID())
+        ctx.Export("load_balancer_https_certificate_uri", certificate.SelfLink)
+        f.certificate = certificate
+
+        httpsProxyName := f.newResourceName(serviceName, "https-proxy", 100)
+        httpsProxy, err := compute.NewTargetHttpsProxy(ctx, httpsProxyName, &amp;compute.TargetHttpsProxyArgs{
+                Description: pulumi.String(fmt.Sprintf("proxy to LB traffic for %s", serviceName)),
+                Project:     pulumi.String(f.Project),
+                UrlMap:      backendURLMap.SelfLink,
+                SslCertificates: pulumi.StringArray{
+                        certificate.SelfLink,
+                },
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to create target HTTPS proxy: %w", err)
+        }</span>
+        <span class="cov10" title="7">ctx.Export("load_balancer_https_proxy_id", httpsProxy.ID())
+        ctx.Export("load_balancer_https_proxy_uri", httpsProxy.SelfLink)
+
+        if !privateTraffic </span><span class="cov10" title="7">{
+                var lbIPAddress pulumi.StringOutput
+                if enableGlobalEntrypoint </span><span class="cov1" title="1">{
+                        lbIPAddress, err = f.createGlobalInternetEntrypoint(ctx, serviceName, httpsProxy)
+                }</span> else<span class="cov9" title="6"> {
+                        lbIPAddress, err = f.createRegionalInternetEntrypoint(ctx, serviceName, httpsProxy)
+                }</span>
+                <span class="cov10" title="7">if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("failed to create internet entrypoint: %w", err)
+                }</span>
+
+                // Create DNS record for the LB IP address
+                <span class="cov10" title="7">dnsRecord, dnsErr := f.createDNSRecord(ctx, serviceName, domainURL, lbIPAddress)
+                if dnsErr != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("failed to create DNS record: %w", dnsErr)
+                }</span>
+                <span class="cov10" title="7">f.dnsRecord = dnsRecord</span>
+        }
+
+        <span class="cov10" title="7">return nil</span>
+}
+
+func (f *FullStack) setupTrafficRouterToUpstreamNEG(ctx *pulumi.Context,
+        policy *compute.SecurityPolicy,
+        serviceName,
+        domainURL,
+        network string,
+        apiGateway *apigateway.Gateway) (*compute.URLMap, error) <span class="cov10" title="7">{
+        // create proxy-only subnet required by Cloud Run to get traffic from the LB
+        // See:
+        // https://cloud.google.com/load-balancing/docs/https#proxy-only-subnet
+        trafficNetwork := network
+        if trafficNetwork == "" </span><span class="cov10" title="7">{
+                trafficNetwork = "default"
+        }</span>
+
+        <span class="cov10" title="7">proxySubnetName := f.newResourceName(serviceName, "proxy-subnet", 100)
+        subnet, err := compute.NewSubnetwork(ctx, proxySubnetName, &amp;compute.SubnetworkArgs{
+                Name:        pulumi.String(proxySubnetName),
+                Description: pulumi.String(fmt.Sprintf("proxy-only subnet for %s traffic", serviceName)),
+                Project:     pulumi.String(f.Project),
+                Region:      pulumi.String(f.Region),
+                Purpose:     pulumi.String("REGIONAL_MANAGED_PROXY"),
+                Network:     pulumi.String(trafficNetwork),
+                // Extended subnetworks in auto subnet mode networks cannot overlap with 10.128.0.0/9
+                IpCidrRange: pulumi.String("10.127.0.0/24"),
+                Role:        pulumi.String("ACTIVE"),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create proxy-only subnet: %w", err)
+        }</span>
+        <span class="cov10" title="7">ctx.Export("load_balancer_proxy_subnet_id", subnet.ID())
+        ctx.Export("load_balancer_proxy_subnet_uri", subnet.SelfLink)
+
+        var urlMap *compute.URLMap
+
+        if f.gatewayEnabled </span><span class="cov7" title="4">{
+                urlMap, err = f.routeTrafficToGateway(ctx, policy, serviceName, domainURL, apiGateway)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to route traffic to API Gateway: %w", err)
+                }</span>
+        } else<span class="cov6" title="3"> {
+                urlMap, err = f.routeTrafficToCloudRunInstances(ctx, policy, serviceName, domainURL)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to route traffic to Cloud Run: %w", err)
+                }</span>
+        }
+
+        <span class="cov10" title="7">ctx.Export("load_balancer_url_map_id", urlMap.ID())
+        ctx.Export("load_balancer_url_map_uri", urlMap.SelfLink)
+        f.urlMap = urlMap
+
+        return urlMap, nil</span>
+}
+
+// routeTrafficToGateway creates a Gateway NEG and routes traffic to it
+// and returns the URL map.
+func (f *FullStack) routeTrafficToGateway(ctx *pulumi.Context,
+        policy *compute.SecurityPolicy,
+        serviceName,
+        _ string,
+        apiGateway *apigateway.Gateway) (*compute.URLMap, error) <span class="cov7" title="4">{
+
+        // Create NEG for API Gateway
+        lbGatewayBackendService, err := f.createGatewayNEG(ctx, policy, serviceName, apiGateway)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create API Gateway NEG: %w", err)
+        }</span>
+
+        <span class="cov7" title="4">urlMapName := f.newResourceName(serviceName, "url-map", 100)
+
+        // Create URL map for Gateway NEG
+        urlMap, err := compute.NewURLMap(ctx, urlMapName, &amp;compute.URLMapArgs{
+                Description: pulumi.String(fmt.Sprintf("URL map to LB traffic for %s", serviceName)),
+                Project:     pulumi.String(f.Project),
+                // All traffic is deferred to the Gateway NEG
+                DefaultService: lbGatewayBackendService.SelfLink,
+                // TODO set host rules to match DNS
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create URL map for Gateway: %w", err)
+        }</span>
+
+        <span class="cov7" title="4">return urlMap, nil</span>
+}
+
+// createGatewayNEG creates a Network Endpoint Group (NEG) for API Gateway integration
+// and returns the associated backend service.
+func (f *FullStack) createGatewayNEG(ctx *pulumi.Context,
+        policy *compute.SecurityPolicy,
+        serviceName string,
+        apiGateway *apigateway.Gateway) (*compute.BackendService, error) <span class="cov7" title="4">{
+        // This feature is currently in preview. The NEG gets to fail attached to the API Gateway.
+        // See:
+        // - https://discuss.google.dev/t/serverless-neg-and-api-gateway/189045
+        // - https://discuss.google.dev/t/cloud-run-accessed-via-serverless-neg-with-url-mask-returns-404/172725
+        gatewayNegName := f.newResourceName(serviceName, "gateway-neg", 100)
+        neg, err := compute.NewRegionNetworkEndpointGroup(ctx, gatewayNegName, &amp;compute.RegionNetworkEndpointGroupArgs{
+                Description:         pulumi.String(fmt.Sprintf("NEG to route LB traffic to API Gateway for %s", serviceName)),
+                Project:             pulumi.String(f.Project),
+                Region:              pulumi.String(f.Region),
+                NetworkEndpointType: pulumi.String("SERVERLESS"),
+                ServerlessDeployment: &amp;compute.RegionNetworkEndpointGroupServerlessDeploymentArgs{
+                        Platform: pulumi.String("apigateway.googleapis.com"),
+                        Resource: apiGateway.GatewayId,
+                        // Gateway NEG can also be configured with a URL mask
+                        // See:
+                        // - https://cloud.google.com/load-balancing/docs/https/setting-up-https-serverless#using-url-mask
+                        // UrlMask: pulumi.String("davidmontoyago.path2prod.dev/&lt;gateway&gt;/my-gateway-id"),
+                },
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create Gateway NEG: %w", err)
+        }</span>
+        <span class="cov7" title="4">f.apiGatewayNeg = neg
+        ctx.Export("load_balancer_gateway_network_endpoint_group_id", neg.ID())
+        ctx.Export("load_balancer_gateway_network_endpoint_group_uri", neg.SelfLink)
+
+        lbGatewayServiceArgs := &amp;compute.BackendServiceArgs{
+                Description:         pulumi.String(fmt.Sprintf("service backend for %s", serviceName)),
+                Project:             pulumi.String(f.Project),
+                LoadBalancingScheme: pulumi.String("EXTERNAL"),
+                Backends: compute.BackendServiceBackendArray{
+                        &amp;compute.BackendServiceBackendArgs{
+                                // Point the LB backend to the Gateway NEG
+                                Group: f.apiGatewayNeg.SelfLink,
+                        },
+                },
+        }
+
+        // Attach Cloud Armor policy if enabled
+        if policy != nil </span><span class="cov0" title="0">{
+                lbGatewayServiceArgs.SecurityPolicy = policy.SelfLink
+        }</span>
+
+        // Create the LB's backend service for Gateway NEG
+        <span class="cov7" title="4">backendServiceName := f.newResourceName(serviceName, "gateway-backend-service", 100)
+        lbGatewayBackendService, err := compute.NewBackendService(ctx, backendServiceName, lbGatewayServiceArgs)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create Gateway backend service: %w", err)
+        }</span>
+        <span class="cov7" title="4">ctx.Export("load_balancer_gateway_backend_service_id", lbGatewayBackendService.ID())
+        ctx.Export("load_balancer_gateway_backend_service_uri", lbGatewayBackendService.SelfLink)
+
+        return lbGatewayBackendService, nil</span>
+}
+
+// createCloudRunNEGs creates Network Endpoint Groups (NEGs) for Cloud Run instances
+// and returns the associated backend and frontend services.
+func (f *FullStack) createCloudRunNEGs(ctx *pulumi.Context,
+        policy *compute.SecurityPolicy,
+        serviceName string) (*compute.BackendService, *compute.BackendService, error) <span class="cov6" title="3">{
+        // No Gateway. Create NEGs for backend and frontendCloud Run instances
+
+        cloudrunBackendNegName := f.newResourceName(serviceName, "backend-cloudrun-neg", 100)
+        backendNeg, err := compute.NewRegionNetworkEndpointGroup(ctx, cloudrunBackendNegName, &amp;compute.RegionNetworkEndpointGroupArgs{
+                Description:         pulumi.String(fmt.Sprintf("NEG to route LB traffic to %s", serviceName)),
+                Project:             pulumi.String(f.Project),
+                Region:              pulumi.String(f.Region),
+                NetworkEndpointType: pulumi.String("SERVERLESS"),
+                CloudRun: &amp;compute.RegionNetworkEndpointGroupCloudRunArgs{
+                        Service: f.backendService.Name,
+                },
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create backend Cloud Run NEG: %w", err)
+        }</span>
+        <span class="cov6" title="3">f.backendNeg = backendNeg
+        ctx.Export("load_balancer_backend_network_endpoint_group_id", backendNeg.ID())
+        ctx.Export("load_balancer_backend_network_endpoint_group_uri", backendNeg.SelfLink)
+
+        cloudrunFrontendNegName := f.newResourceName(serviceName, "frontend-cloudrun-neg", 100)
+        frontendNeg, err := compute.NewRegionNetworkEndpointGroup(ctx, cloudrunFrontendNegName, &amp;compute.RegionNetworkEndpointGroupArgs{
+                Description:         pulumi.String(fmt.Sprintf("NEG to route LB traffic to %s", serviceName)),
+                Project:             pulumi.String(f.Project),
+                Region:              pulumi.String(f.Region),
+                NetworkEndpointType: pulumi.String("SERVERLESS"),
+                CloudRun: &amp;compute.RegionNetworkEndpointGroupCloudRunArgs{
+                        Service: f.frontendService.Name,
+                },
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create frontend Cloud Run NEG: %w", err)
+        }</span>
+        <span class="cov6" title="3">f.frontendNeg = frontendNeg
+        ctx.Export("load_balancer_frontend_network_endpoint_group_id", frontendNeg.ID())
+        ctx.Export("load_balancer_frontend_network_endpoint_group_uri", frontendNeg.SelfLink)
+
+        lbBackendServiceArgs := &amp;compute.BackendServiceArgs{
+                Description:         pulumi.String(fmt.Sprintf("service backend for %s", serviceName)),
+                Project:             pulumi.String(f.Project),
+                LoadBalancingScheme: pulumi.String("EXTERNAL"),
+                Backends: compute.BackendServiceBackendArray{
+                        &amp;compute.BackendServiceBackendArgs{
+                                // Point the LB backend to the Gateway NEG
+                                Group: f.backendNeg.SelfLink,
+                        },
+                },
+        }
+
+        lbFrontendServiceArgs := &amp;compute.BackendServiceArgs{
+                Description:         pulumi.String(fmt.Sprintf("service backend for %s", serviceName)),
+                Project:             pulumi.String(f.Project),
+                LoadBalancingScheme: pulumi.String("EXTERNAL"),
+                Backends: compute.BackendServiceBackendArray{
+                        &amp;compute.BackendServiceBackendArgs{
+                                // Point the LB backend to the Gateway NEG
+                                Group: f.frontendNeg.SelfLink,
+                        },
+                },
+        }
+
+        // Attach Cloud Armor policy if enabled
+        if policy != nil </span><span class="cov0" title="0">{
+                lbBackendServiceArgs.SecurityPolicy = policy.SelfLink
+                lbFrontendServiceArgs.SecurityPolicy = policy.SelfLink
+        }</span>
+
+        // Create the LB backends - They'll be attached to the URL map
+        <span class="cov6" title="3">backendServiceName := f.newResourceName(serviceName, "cloudrun-backend-service", 100)
+        backendService, err := compute.NewBackendService(ctx, backendServiceName, lbBackendServiceArgs)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create backend service for NEG: %w", err)
+        }</span>
+        <span class="cov6" title="3">ctx.Export("load_balancer_cloud_run_backend_service_id", backendService.ID())
+        ctx.Export("load_balancer_cloud_run_backend_service_uri", backendService.SelfLink)
+
+        frontendServiceName := f.newResourceName(serviceName, "cloudrun-frontend-service", 100)
+        frontendService, err := compute.NewBackendService(ctx, frontendServiceName, lbFrontendServiceArgs)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, fmt.Errorf("failed to create frontend service for NEG: %w", err)
+        }</span>
+        <span class="cov6" title="3">ctx.Export("load_balancer_cloud_run_frontend_service_id", frontendService.ID())
+        ctx.Export("load_balancer_cloud_run_frontend_service_uri", frontendService.SelfLink)
+
+        return backendService, frontendService, nil</span>
+}
+
+// routeTrafficToCloudRunInstances creates Cloud Run NEGs and URL mapping rules to route traffic to them
+// and returns the URL map.
+func (f *FullStack) routeTrafficToCloudRunInstances(ctx *pulumi.Context,
+        policy *compute.SecurityPolicy,
+        serviceName,
+        domainURL string) (*compute.URLMap, error) <span class="cov6" title="3">{
+
+        // Create NEGs for Cloud Run instances
+        backendService, frontendService, err := f.createCloudRunNEGs(ctx, policy, serviceName)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create Cloud Run NEGs: %w", err)
+        }</span>
+
+        <span class="cov6" title="3">urlMapName := f.newResourceName(serviceName, "url-map", 100)
+
+        paths := &amp;compute.URLMapPathMatcherArgs{
+                Name:           pulumi.String("traffic-paths"),
+                DefaultService: backendService.SelfLink,
+                PathRules: compute.URLMapPathMatcherPathRuleArray{
+                        &amp;compute.URLMapPathMatcherPathRuleArgs{
+                                Paths: pulumi.StringArray{
+                                        // TODO make me configurable
+                                        pulumi.String("/api/*"),
+                                },
+                                Service: backendService.SelfLink,
+                        },
+                        &amp;compute.URLMapPathMatcherPathRuleArgs{
+                                Paths: pulumi.StringArray{
+                                        // TODO make me configurable
+                                        pulumi.String("/*"),
+                                },
+                                Service: frontendService.SelfLink,
+                        },
+                },
+        }
+
+        urlMap, err := compute.NewURLMap(ctx, urlMapName, &amp;compute.URLMapArgs{
+                Description: pulumi.String(fmt.Sprintf("URL map to LB traffic for %s", serviceName)),
+                Project:     pulumi.String(f.Project),
+                // Default to the backend if no path matches
+                DefaultService: backendService.SelfLink,
+                PathMatchers: compute.URLMapPathMatcherArray{
+                        paths,
+                },
+                // Host rules (can be customized for your domain)
+                HostRules: compute.URLMapHostRuleArray{
+                        &amp;compute.URLMapHostRuleArgs{
+                                Hosts: pulumi.StringArray{
+                                        // Favor domain URL over "*" to avoid host header attacks
+                                        pulumi.String(domainURL),
+                                },
+                                PathMatcher: paths.Name,
+                        },
+                },
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create URL map for Cloud Run: %w", err)
+        }</span>
+
+        <span class="cov6" title="3">return urlMap, nil</span>
+}
+
+// createGlobalInternetEntrypoint creates a global IP address and forwarding rule for external traffic
+func (f *FullStack) createGlobalInternetEntrypoint(ctx *pulumi.Context, serviceName string, httpsProxy *compute.TargetHttpsProxy) (pulumi.StringOutput, error) <span class="cov1" title="1">{
+        labels := mergeLabels(f.Labels, pulumi.StringMap{
+                "load_balancer": pulumi.String("true"),
+        })
+
+        // reserve an IP address for the LB
+        ipAddressName := f.newResourceName(serviceName, "global-ip", 100)
+        ipAddress, err := compute.NewGlobalAddress(ctx, ipAddressName, &amp;compute.GlobalAddressArgs{
+                Project:     pulumi.String(f.Project),
+                Description: pulumi.String(fmt.Sprintf("IP address for %s", serviceName)),
+                IpVersion:   pulumi.String("IPV4"),
+                Labels:      labels,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return pulumi.StringOutput{}, fmt.Errorf("failed to reserve global IP address: %w", err)
+        }</span>
+        <span class="cov1" title="1">ctx.Export("load_balancer_global_address_id", ipAddress.ID())
+        ctx.Export("load_balancer_global_address_uri", ipAddress.SelfLink)
+        ctx.Export("load_balancer_global_address_ip_address", ipAddress.Address)
+
+        // https://cloud.google.com/load-balancing/docs/https#forwarding-rule
+        forwardingRuleName := f.newResourceName(serviceName, "https-forwarding", 100)
+        trafficRule, err := compute.NewGlobalForwardingRule(ctx, forwardingRuleName, &amp;compute.GlobalForwardingRuleArgs{
+                Description:         pulumi.String(fmt.Sprintf("HTTPS forwarding rule to LB traffic for %s", serviceName)),
+                Project:             pulumi.String(f.Project),
+                PortRange:           pulumi.String("443"),
+                LoadBalancingScheme: pulumi.String("EXTERNAL"),
+                Target:              httpsProxy.SelfLink,
+                IpAddress:           ipAddress.Address,
+                Labels:              labels,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return pulumi.StringOutput{}, fmt.Errorf("failed to create global forwarding rule: %w", err)
+        }</span>
+        <span class="cov1" title="1">ctx.Export("load_balancer_global_forwarding_rule_id", trafficRule.ID())
+        ctx.Export("load_balancer_global_forwarding_rule_uri", trafficRule.SelfLink)
+        ctx.Export("load_balancer_global_forwarding_rule_ip_address", trafficRule.IpAddress)
+
+        // Store the forwarding rule in the FullStack struct
+        f.globalForwardingRule = trafficRule
+
+        return ipAddress.Address, nil</span>
+}
+
+// createRegionalInternetEntrypoint creates a regional IP address and regional forwarding rule
+// for external traffic (Classic Application Load Balancer in Standard Tier)
+func (f *FullStack) createRegionalInternetEntrypoint(ctx *pulumi.Context, serviceName string, httpsProxy *compute.TargetHttpsProxy) (pulumi.StringOutput, error) <span class="cov9" title="6">{
+        labels := mergeLabels(f.Labels, pulumi.StringMap{
+                "load_balancer": pulumi.String("true"),
+        })
+
+        // Reserve a regional IP address for the LB (Standard Network Tier)
+        ipAddressName := f.newResourceName(serviceName, "regional-ip", 100)
+        ipAddress, err := compute.NewAddress(ctx, ipAddressName, &amp;compute.AddressArgs{
+                Project:     pulumi.String(f.Project),
+                Region:      pulumi.String(f.Region),
+                Description: pulumi.String(fmt.Sprintf("Regional IP address for %s", serviceName)),
+                // Classic ALB with regional FR requires Standard tier
+                NetworkTier: pulumi.StringPtr("STANDARD"),
+                Labels:      labels,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return pulumi.StringOutput{}, fmt.Errorf("failed to reserve regional IP address: %w", err)
+        }</span>
+        <span class="cov9" title="6">ctx.Export("load_balancer_regional_address_id", ipAddress.ID())
+        ctx.Export("load_balancer_regional_address_uri", ipAddress.SelfLink)
+        ctx.Export("load_balancer_regional_address_ip_address", ipAddress.Address)
+
+        // Create a regional forwarding rule pointing to the global Target HTTPS Proxy (classic ALB)
+        forwardingRuleName := f.newResourceName(serviceName, "regional-https-forwarding", 100)
+        trafficRule, err := compute.NewForwardingRule(ctx, forwardingRuleName, &amp;compute.ForwardingRuleArgs{
+                Description:         pulumi.String(fmt.Sprintf("HTTPS forwarding rule to LB traffic for %s", serviceName)),
+                Project:             pulumi.String(f.Project),
+                Region:              pulumi.String(f.Region),
+                PortRange:           pulumi.String("443"),
+                LoadBalancingScheme: pulumi.String("EXTERNAL"),
+                Target:              httpsProxy.SelfLink,
+                IpAddress:           ipAddress.Address,
+                // Classic ALB regional requires Standard tier
+                NetworkTier: pulumi.StringPtr("STANDARD"),
+                Labels:      labels,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return pulumi.StringOutput{}, fmt.Errorf("failed to create regional forwarding rule: %w", err)
+        }</span>
+        <span class="cov9" title="6">ctx.Export("load_balancer_regional_forwarding_rule_id", trafficRule.ID())
+        ctx.Export("load_balancer_regional_forwarding_rule_uri", trafficRule.SelfLink)
+        ctx.Export("load_balancer_regional_forwarding_rule_ip_address", trafficRule.IpAddress)
+
+        // Store the forwarding rule in the FullStack struct
+        f.regionalForwardingRule = trafficRule
+
+        return ipAddress.Address, nil</span>
+}
+
+// lookupDNSZone finds the appropriate DNS managed zone for the given domain
+func (f *FullStack) lookupDNSZone(ctx *pulumi.Context, domainURL string) (string, error) <span class="cov10" title="7">{
+        // Get all managed zones in the project
+        managedZones, err := dns.GetManagedZones(ctx, &amp;dns.GetManagedZonesArgs{
+                Project: &amp;f.Project,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return "", fmt.Errorf("failed to get managed zones: %w", err)
+        }</span>
+
+        // Find the managed zone that matches our domain
+        <span class="cov10" title="7">var targetZoneName string
+        var targetZoneDNSName string
+        for _, zone := range managedZones.ManagedZones </span><span class="cov10" title="7">{
+                // Check if the domain URL ends with the zone's DNS name (with or without trailing dot)
+                zoneDNSName := strings.TrimSuffix(zone.DnsName, ".")
+                if strings.HasSuffix(domainURL, zoneDNSName) </span><span class="cov10" title="7">{
+                        // If we find multiple matches, prefer the most specific one (longest DNS name)
+                        if targetZoneName == "" || len(zone.DnsName) &gt; len(targetZoneDNSName) </span><span class="cov10" title="7">{
+                                if zone.Name != nil </span><span class="cov10" title="7">{
+                                        targetZoneName = *zone.Name
+                                }</span>
+                                <span class="cov10" title="7">targetZoneDNSName = zone.DnsName</span>
+                        }
+                }
+        }
+
+        <span class="cov10" title="7">if targetZoneName == "" </span><span class="cov0" title="0">{
+                return "", fmt.Errorf("no managed zone found for domain %s in project %s", domainURL, f.Project)
+        }</span>
+
+        <span class="cov10" title="7">if err := ctx.Log.Debug(fmt.Sprintf("Found managed zone %s for domain %s", targetZoneName, domainURL), nil); err != nil </span><span class="cov0" title="0">{
+                log.Printf("failed to log managed zone with Pulumi context: %v", err)
+        }</span>
+
+        <span class="cov10" title="7">return targetZoneName, nil</span>
+}
+
+// createDNSRecord creates a DNS A record for the given domain and IP address
+func (f *FullStack) createDNSRecord(ctx *pulumi.Context, serviceName, domainURL string, ipAddress pulumi.StringOutput) (*dns.RecordSet, error) <span class="cov10" title="7">{
+        // Look up the DNS managed zone for the domain
+        managedZoneName, err := f.lookupDNSZone(ctx, domainURL)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov10" title="7">dnsRecordName := f.newResourceName(serviceName, "dns-record", 100)
+
+        // Ensure domain URL ends with a trailing dot for DNS compliance
+        dnsName := domainURL
+        if !strings.HasSuffix(dnsName, ".") </span><span class="cov10" title="7">{
+                dnsName += "."
+        }</span>
+
+        <span class="cov10" title="7">dnsRecord, err := dns.NewRecordSet(ctx, dnsRecordName, &amp;dns.RecordSetArgs{
+                ManagedZone: pulumi.String(managedZoneName),
+                Name:        pulumi.String(dnsName),
+                Type:        pulumi.String("A"),
+                Ttl:         pulumi.Int(3600),
+                Rrdatas:     pulumi.StringArray{ipAddress},
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov10" title="7">ctx.Export("load_balancer_dns_record_id", dnsRecord.ID())
+        ctx.Export("load_balancer_dns_record_ip_address", dnsRecord.Rrdatas)
+
+        return dnsRecord, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package gcp
+
+import (
+        "github.com/getkin/kin-openapi/openapi3"
+)
+
+// Path translation constants
+const (
+        AppendPathToAddress     = "APPEND_PATH_TO_ADDRESS"
+        ConstantAddress         = "CONSTANT_ADDRESS"
+        ConstantAddressWithPath = "CONSTANT_ADDRESS_WITH_PATH"
+)
+
+// newOpenAPISpec creates a new OpenAPI 3.0.1 specification for API Gateway
+// that routes traffic to Cloud Run backend and frontend services.
+func newOpenAPISpec(backendServiceURI, frontendServiceURI string, configArgs *APIConfigArgs, backendJWTConfig *JWTAuth) *openapi3.T <span class="cov3" title="4">{
+        paths := &amp;openapi3.Paths{}
+        securitySchemes := make(openapi3.SecuritySchemes)
+
+        // Configure JWT authentication if enabled for backend
+        if backendJWTConfig != nil </span><span class="cov2" title="2">{
+                // Add JWT security scheme for service-to-service authentication
+                securitySchemes["JWT"] = &amp;openapi3.SecuritySchemeRef{
+                        Value: &amp;openapi3.SecurityScheme{
+                                Type:         "http",
+                                Scheme:       "bearer",
+                                BearerFormat: "JWT",
+                                Extensions: map[string]interface{}{
+                                        "x-google-issuer":   backendJWTConfig.Issuer,
+                                        "x-google-jwks_uri": backendJWTConfig.JwksURI,
+                                },
+                        },
+                }
+        }</span>
+
+        // Add backend API paths
+        <span class="cov3" title="4">if configArgs != nil &amp;&amp; configArgs.Backend != nil &amp;&amp; len(configArgs.Backend.APIPaths) &gt; 0 </span><span class="cov1" title="1">{
+                addPaths(paths, configArgs.Backend.APIPaths, backendServiceURI, createAPIPathItem, backendJWTConfig)
+        }</span> else<span class="cov3" title="3"> {
+                // Default backend path if none specified
+                pathItem := createAPIPathItem(backendServiceURI, "/api/v1", AppendPathToAddress)
+                // Apply JWT security if configured
+                if backendJWTConfig != nil </span><span class="cov2" title="2">{
+                        pathItem.Get.Security = &amp;openapi3.SecurityRequirements{{"JWT": []string{}}}
+                        pathItem.Post.Security = &amp;openapi3.SecurityRequirements{{"JWT": []string{}}}
+                        pathItem.Put.Security = &amp;openapi3.SecurityRequirements{{"JWT": []string{}}}
+                        pathItem.Delete.Security = &amp;openapi3.SecurityRequirements{{"JWT": []string{}}}
+                        // OPTIONS should not require authentication for CORS preflight
+                }</span>
+                <span class="cov3" title="3">paths.Set("/api/v1/{proxy}", pathItem)</span>
+        }
+
+        // Add frontend API paths
+        <span class="cov3" title="4">if configArgs != nil &amp;&amp; configArgs.Frontend != nil &amp;&amp; len(configArgs.Frontend.APIPaths) &gt; 0 </span><span class="cov1" title="1">{
+                addPaths(paths, configArgs.Frontend.APIPaths, frontendServiceURI, createUIPathItem, nil) // Frontend doesn't need JWT auth
+        }</span> else<span class="cov3" title="3"> {
+                // Default frontend path if none specified
+                paths.Set("/ui/{proxy}", createUIPathItem(frontendServiceURI, "/ui/v1", AppendPathToAddress))
+        }</span>
+
+        <span class="cov3" title="4">spec := &amp;openapi3.T{
+                OpenAPI: "3.0.1",
+                Info: &amp;openapi3.Info{
+                        Title:       "API Gateway for Cloud Run",
+                        Description: "API Gateway routing to Cloud Run backend and frontend",
+                        Version:     "1.0.0",
+                },
+                Servers: openapi3.Servers{
+                        &amp;openapi3.Server{
+                                URL: "https://{gateway_host}",
+                        },
+                },
+                Paths: paths,
+                Components: &amp;openapi3.Components{
+                        SecuritySchemes: securitySchemes,
+                },
+        }
+
+        // Add CORS configuration if enabled
+        if configArgs != nil &amp;&amp; configArgs.EnableCORS </span><span class="cov2" title="2">{
+                spec.Extensions = make(map[string]interface{})
+                spec.Extensions["x-google-cors"] = createCORSConfig(configArgs)
+        }</span>
+
+        <span class="cov3" title="4">return spec</span>
+}
+
+// createUpstreamPath is a function type for creating path items
+type createUpstreamPath func(serviceURI, upstreamPath, pathTranslation string) *openapi3.PathItem
+
+// addPaths creates OpenAPI paths from a list of path configurations
+func addPaths(paths *openapi3.Paths, pathConfigs []*APIPathArgs, serviceURI string, createPathItem createUpstreamPath, jwtAuthConfig *JWTAuth) <span class="cov2" title="2">{
+        for _, pathConfig := range pathConfigs </span><span class="cov2" title="2">{
+
+                // Always match the remaining of the path (/{proxy}) and pass it to the upstream
+                gatewayPath := pathConfig.Path + "/{proxy}"
+                upstreamPath := pathConfig.UpstreamPath
+
+                // Decide how to translate to upstream
+                var pathTranslation string
+
+                rewritePath := upstreamPath != "" &amp;&amp; upstreamPath != pathConfig.Path
+                if rewritePath </span><span class="cov1" title="1">{
+                        // The gateway and upstream share the same path
+                        pathTranslation = AppendPathToAddress
+                }</span> else<span class="cov1" title="1"> {
+                        // Path rewriting - the upstream chose its own path
+                        upstreamPath = pathConfig.UpstreamPath
+                        pathTranslation = ConstantAddress
+                }</span>
+
+                <span class="cov2" title="2">pathItem := createPathItem(serviceURI, upstreamPath, pathTranslation)
+
+                // Apply JWT security if configured
+                if jwtAuthConfig != nil </span><span class="cov0" title="0">{
+                        pathItem.Get.Security = &amp;openapi3.SecurityRequirements{{"JWT": []string{}}}
+                        pathItem.Post.Security = &amp;openapi3.SecurityRequirements{{"JWT": []string{}}}
+                        pathItem.Put.Security = &amp;openapi3.SecurityRequirements{{"JWT": []string{}}}
+                        pathItem.Delete.Security = &amp;openapi3.SecurityRequirements{{"JWT": []string{}}}
+                        // OPTIONS should not require authentication for CORS preflight
+                }</span>
+
+                <span class="cov2" title="2">paths.Set(gatewayPath, pathItem)</span>
+        }
+}
+
+// createCORSConfig creates the CORS configuration for Google API Gateway
+func createCORSConfig(configArgs *APIConfigArgs) map[string]interface{} <span class="cov2" title="2">{
+        // Set default CORS values
+        corsAllowedOrigins := configArgs.CORSAllowedOrigins
+        if len(corsAllowedOrigins) == 0 </span><span class="cov2" title="2">{
+                corsAllowedOrigins = []string{"*"}
+        }</span>
+
+        <span class="cov2" title="2">corsAllowedMethods := configArgs.CORSAllowedMethods
+        if len(corsAllowedMethods) == 0 </span><span class="cov2" title="2">{
+                corsAllowedMethods = []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}
+        }</span>
+
+        <span class="cov2" title="2">corsAllowedHeaders := configArgs.CORSAllowedHeaders
+        if len(corsAllowedHeaders) == 0 </span><span class="cov2" title="2">{
+                corsAllowedHeaders = []string{"*"}
+        }</span>
+
+        <span class="cov2" title="2">return map[string]interface{}{
+                "allowOrigin":   corsAllowedOrigins[0],
+                "allowMethods":  corsAllowedMethods[0],
+                "allowHeaders":  corsAllowedHeaders[0],
+                "exposeHeaders": "Content-Length",
+                "maxAge":        "3600",
+        }</span>
+}
+
+// createAPIPathItem creates a PathItem for API routes with all HTTP methods
+func createAPIPathItem(backendServiceURI, upstreamPath, pathTranslation string) *openapi3.PathItem <span class="cov3" title="4">{
+        return &amp;openapi3.PathItem{
+                Get:     createAPIOperation("apiProxyGet", "get", backendServiceURI, upstreamPath, pathTranslation),
+                Post:    createAPIOperation("apiProxyPost", "post", backendServiceURI, upstreamPath, pathTranslation),
+                Put:     createAPIOperation("apiProxyPut", "put", backendServiceURI, upstreamPath, pathTranslation),
+                Delete:  createAPIOperation("apiProxyDelete", "delete", backendServiceURI, upstreamPath, pathTranslation),
+                Options: createCORSOperation("apiProxyOptions", backendServiceURI, upstreamPath, pathTranslation),
+        }
+}</span>
+
+// createUIPathItem creates a PathItem for UI routes with GET and OPTIONS methods
+func createUIPathItem(frontendServiceURI, upstreamPath, pathTranslation string) *openapi3.PathItem <span class="cov3" title="4">{
+        return &amp;openapi3.PathItem{
+                Get:     createUIOperation("uiProxyGet", frontendServiceURI, upstreamPath, pathTranslation),
+                Options: createCORSOperation("uiProxyOptions", frontendServiceURI, upstreamPath, pathTranslation),
+        }
+}</span>
+
+// createAPIOperation creates an operation for API endpoints
+func createAPIOperation(operationID, method, serviceURI, upstreamPath, pathTranslation string) *openapi3.Operation <span class="cov6" title="16">{
+        operation := &amp;openapi3.Operation{
+                OperationID: operationID,
+                Parameters: []*openapi3.ParameterRef{
+                        {
+                                Value: &amp;openapi3.Parameter{
+                                        Name:     "proxy",
+                                        In:       "path",
+                                        Required: true,
+                                        Schema:   &amp;openapi3.SchemaRef{Value: openapi3.NewStringSchema()},
+                                },
+                        },
+                },
+                Responses: openapi3.NewResponses(),
+                Extensions: map[string]interface{}{
+                        "x-google-backend": map[string]interface{}{
+                                "address":         serviceURI + upstreamPath,
+                                "pathTranslation": pathTranslation,
+                                "protocol":        "h2",
+                        },
+                },
+        }
+
+        // Add request body for POST and PUT operations
+        if method == "post" || method == "put" </span><span class="cov4" title="8">{
+                operation.RequestBody = &amp;openapi3.RequestBodyRef{
+                        Value: &amp;openapi3.RequestBody{
+                                Required: false,
+                                Content:  openapi3.NewContentWithJSONSchema(openapi3.NewObjectSchema()),
+                        },
+                }
+        }</span>
+
+        // Add responses with proper descriptions for v2 compatibility
+        <span class="cov6" title="16">operation.Responses.Set("200", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{
+                Description: stringPtr("Successful response"),
+                Content:     openapi3.NewContentWithJSONSchema(openapi3.NewObjectSchema()),
+        }})
+        operation.Responses.Set("400", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Bad request")}})
+        operation.Responses.Set("401", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Unauthorized")}})
+        operation.Responses.Set("403", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Forbidden")}})
+        operation.Responses.Set("404", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Not found")}})
+        operation.Responses.Set("500", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Internal server error")}})
+        // Add default response to catch all other cases
+        operation.Responses.Set("default", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Default response")}})
+
+        return operation</span>
+}
+
+// createUIOperation creates an operation for UI endpoints
+func createUIOperation(operationID, serviceURI, upstreamPath, pathTranslation string) *openapi3.Operation <span class="cov3" title="4">{
+        operation := &amp;openapi3.Operation{
+                OperationID: operationID,
+                Parameters: []*openapi3.ParameterRef{
+                        {
+                                Value: &amp;openapi3.Parameter{
+                                        Name:     "proxy",
+                                        In:       "path",
+                                        Required: true,
+                                        Schema:   &amp;openapi3.SchemaRef{Value: openapi3.NewStringSchema()},
+                                },
+                        },
+                },
+                Responses: openapi3.NewResponses(),
+                Extensions: map[string]interface{}{
+                        "x-google-backend": map[string]interface{}{
+                                "address":         serviceURI + upstreamPath,
+                                "pathTranslation": pathTranslation,
+                                "protocol":        "h2",
+                        },
+                },
+        }
+
+        // Add responses with proper descriptions for v2 compatibility
+        operation.Responses.Set("200", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{
+                Description: stringPtr("Successful response"),
+                Content:     openapi3.NewContentWithJSONSchema(openapi3.NewObjectSchema()),
+        }})
+        operation.Responses.Set("404", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Not found")}})
+        operation.Responses.Set("default", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Default response")}})
+
+        return operation
+}</span>
+
+// createCORSOperation creates an OPTIONS operation for CORS preflight requests
+func createCORSOperation(operationID, serviceURI, upstreamPath, pathTranslation string) *openapi3.Operation <span class="cov4" title="8">{
+        operation := &amp;openapi3.Operation{
+                OperationID: operationID,
+                Parameters: []*openapi3.ParameterRef{
+                        {
+                                Value: &amp;openapi3.Parameter{
+                                        Name:     "proxy",
+                                        In:       "path",
+                                        Required: true,
+                                        Schema:   &amp;openapi3.SchemaRef{Value: openapi3.NewStringSchema()},
+                                },
+                        },
+                },
+                Responses: openapi3.NewResponses(),
+                Extensions: map[string]interface{}{
+                        "x-google-backend": map[string]interface{}{
+                                "address":         serviceURI + upstreamPath,
+                                "pathTranslation": pathTranslation,
+                                "protocol":        "h2",
+                        },
+                },
+        }
+
+        // Add responses for CORS preflight
+        operation.Responses.Set("200", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("CORS preflight successful")}})
+        operation.Responses.Set("default", &amp;openapi3.ResponseRef{Value: &amp;openapi3.Response{Description: stringPtr("Default response")}})
+
+        return operation
+}</span>
+
+// stringPtr returns a pointer to the given string
+func stringPtr(s string) *string <span class="cov10" title="140">{
+        return &amp;s
+}</span>
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package gcp
+
+import (
+        "fmt"
+
+        secretmanager "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/secretmanager"
+        "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/serviceaccount"
+        "github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+)
+
+func (f *FullStack) newEnvConfigSecret(ctx *pulumi.Context,
+        serviceName string,
+        serviceAccount *serviceaccount.Account,
+        deletionProtection bool,
+        labels pulumi.StringMap,
+) (*secretmanager.Secret, error) <span class="cov10" title="14">{
+
+        secretID := f.newResourceName(serviceName, "config-secret", 100)
+
+        configSecret, err := secretmanager.NewSecret(ctx, secretID, &amp;secretmanager.SecretArgs{
+                Labels: labels,
+                Replication: &amp;secretmanager.SecretReplicationArgs{
+                        // With google-managed default encryption
+                        Auto: &amp;secretmanager.SecretReplicationAutoArgs{},
+                },
+                SecretId:           pulumi.String(secretID),
+                DeletionProtection: pulumi.Bool(deletionProtection),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create secret: %w", err)
+        }</span>
+
+        // allow the instance GSA to access the secret
+        <span class="cov10" title="14">secretAccessorName := f.newResourceName(serviceName, "secret-accessor", 100)
+        _, err = secretmanager.NewSecretIamMember(ctx, secretAccessorName, &amp;secretmanager.SecretIamMemberArgs{
+                Project:  pulumi.String(f.Project),
+                SecretId: configSecret.SecretId,
+                Role:     pulumi.String("roles/secretmanager.secretAccessor"),
+                Member:   pulumi.Sprintf("serviceAccount:%s", serviceAccount.Email),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to grant secret accessor: %w", err)
+        }</span>
+
+        // Create initial empty secret version
+        <span class="cov10" title="14">_, versionErr := secretmanager.NewSecretVersion(ctx, fmt.Sprintf("%s-secret-seed", secretID), &amp;secretmanager.SecretVersionArgs{
+                Secret:     configSecret.ID(),
+                SecretData: pulumi.String(fmt.Sprintf("SERVICE_NAME=%s", serviceName)),
+        },
+                pulumi.IgnoreChanges([]string{"secretData"}),
+        )
+
+        if versionErr != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create secret version: %w", versionErr)
+        }</span>
+
+        <span class="cov10" title="14">return configSecret, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package gcp
+
+import (
+        "fmt"
+
+        compute "github.com/pulumi/pulumi-gcp/sdk/v8/go/gcp/compute"
+        "github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+)
+
+// creates a best-practice Cloud Armor security policy.
+// See:
+// https://github.com/GoogleCloudPlatform/terraform-google-cloud-armor/blob/9ea03ee3ff0778a087888582e806da7342635d69/main.tf#L445
+func (f *FullStack) newCloudArmorPolicy(ctx *pulumi.Context, policyName string, args *NetworkArgs) (*compute.SecurityPolicy, error) <span class="cov0" title="0">{
+        // Every security policy must have a default rule at priority 2147483647 with match condition *.
+        // See:
+        // https://cloud.google.com/armor/docs/waf-rules
+        defaultRules := newDefaultRule()
+
+        preconfiguredRules := newPreconfiguredRules()
+
+        rules := make(compute.SecurityPolicyRuleTypeArray, 0, len(defaultRules)+len(preconfiguredRules))
+        rules = append(rules, defaultRules...)
+        rules = append(rules, preconfiguredRules...)
+
+        if len(args.ClientIPAllowlist) &gt; 0 </span><span class="cov0" title="0">{
+                // IP allowlist rule to restrict access to a handful of IPs... not for the enterprise
+                ipAllowlistRules := newIPAllowlistRules(args.ClientIPAllowlist)
+                rules = append(rules, ipAllowlistRules...)
+        }</span>
+
+        // TODO allow reCAPTCHA
+        // TODO add rate limiting rules
+        // TODO add named IP preconfigured rules
+
+        <span class="cov0" title="0">cloudArmorPolicyName := f.newResourceName(policyName, "cloudarmor", 100)
+        policy, err := compute.NewSecurityPolicy(ctx, cloudArmorPolicyName, &amp;compute.SecurityPolicyArgs{
+                Description: pulumi.String(fmt.Sprintf("Cloud Armor security policy for %s", policyName)),
+                Project:     pulumi.String(f.Project),
+                Rules:       rules,
+                Type:        pulumi.String("CLOUD_ARMOR"),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create Cloud Armor policy: %w", err)
+        }</span>
+        <span class="cov0" title="0">ctx.Export("cloud_armor_security_policy_id", policy.ID())
+        ctx.Export("cloud_armor_security_policy_uri", policy.SelfLink)
+
+        return policy, nil</span>
+}
+
+func newDefaultRule() compute.SecurityPolicyRuleTypeArray <span class="cov0" title="0">{
+        var defaultRules compute.SecurityPolicyRuleTypeArray
+        defaultRules = append(defaultRules, &amp;compute.SecurityPolicyRuleTypeArgs{
+                Action:      pulumi.String("allow"),
+                Description: pulumi.String("Default allow rule"),
+                Priority:    pulumi.Int(2147483647),
+                Match: &amp;compute.SecurityPolicyRuleMatchArgs{
+                        VersionedExpr: pulumi.String("SRC_IPS_V1"),
+                        Config: &amp;compute.SecurityPolicyRuleMatchConfigArgs{
+                                SrcIpRanges: pulumi.StringArray{
+                                        pulumi.String("*"),
+                                },
+                        },
+                },
+        })
+
+        return defaultRules
+}</span>
+
+func newIPAllowlistRules(clientIPAllowlist []string) compute.SecurityPolicyRuleTypeArray <span class="cov0" title="0">{
+        ipRanges := pulumi.StringArray{}
+        for _, ip := range clientIPAllowlist </span><span class="cov0" title="0">{
+                ipRanges = append(ipRanges, pulumi.String(ip))
+        }</span>
+
+        <span class="cov0" title="0">var ipAllowlistRules compute.SecurityPolicyRuleTypeArray
+        ipAllowlistRules = append(ipAllowlistRules,
+                &amp;compute.SecurityPolicyRuleTypeArgs{
+                        Action:      pulumi.String("allow"),
+                        Priority:    pulumi.Int(1),
+                        Description: pulumi.String("IPs allowlist rule"),
+                        Match: &amp;compute.SecurityPolicyRuleMatchArgs{
+                                VersionedExpr: pulumi.String("SRC_IPS_V1"),
+                                Config: &amp;compute.SecurityPolicyRuleMatchConfigArgs{
+                                        SrcIpRanges: ipRanges,
+                                },
+                        },
+                }, &amp;compute.SecurityPolicyRuleTypeArgs{
+                        Action:      pulumi.String("deny(403)"),
+                        Description: pulumi.String("Default IP fallback deny rule"),
+                        Priority:    pulumi.Int(2),
+                        Match: &amp;compute.SecurityPolicyRuleMatchArgs{
+                                VersionedExpr: pulumi.String("SRC_IPS_V1"),
+                                Config: &amp;compute.SecurityPolicyRuleMatchConfigArgs{
+                                        SrcIpRanges: pulumi.StringArray{
+                                                pulumi.String("*"),
+                                        },
+                                },
+                        },
+                })
+
+        return ipAllowlistRules</span>
+}
+
+// newPreconfiguredRules returns a list of best-practice rules to deny traffic
+func newPreconfiguredRules() compute.SecurityPolicyRuleTypeArray <span class="cov0" title="0">{
+        var preconfiguredRules compute.SecurityPolicyRuleTypeArray
+        for index, rule := range []string{
+                "sqli-v33-stable",
+                "xss-v33-stable",
+                "lfi-v33-stable",
+                "rfi-v33-stable",
+                "rce-v33-stable",
+                "methodenforcement-v33-stable",
+                "scannerdetection-v33-stable",
+                "protocolattack-v33-stable",
+                "sessionfixation-v33-stable",
+                "nodejs-v33-stable",
+        } </span><span class="cov0" title="0">{
+                preconfiguredWafRule := fmt.Sprintf("evaluatePreconfiguredWaf('%s', {'sensitivity': 1})", rule)
+                preconfiguredRules = append(preconfiguredRules, &amp;compute.SecurityPolicyRuleTypeArgs{
+                        Action:      pulumi.String("deny(502)"),
+                        Description: pulumi.String(fmt.Sprintf("preconfigured waf rule %s", rule)),
+                        Priority:    pulumi.Int(20 + index),
+                        Match: &amp;compute.SecurityPolicyRuleMatchArgs{
+                                Expr: &amp;compute.SecurityPolicyRuleMatchExprArgs{
+                                        Expression: pulumi.String(preconfiguredWafRule),
+                                },
+                        },
+                })
+        }</span>
+
+        <span class="cov0" title="0">return preconfiguredRules</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
